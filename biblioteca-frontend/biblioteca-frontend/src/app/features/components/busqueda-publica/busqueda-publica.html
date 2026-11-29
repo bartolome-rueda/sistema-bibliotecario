@@ -1,0 +1,92 @@
+<div class="busqueda-panel">
+
+  <fieldset class="busqueda-grupo">
+    <legend>Buscar Ejemplares por :</legend>
+
+    <div class="busqueda-form">
+
+      <div class="campo">
+        <label for="b-titulo">Título:</label>
+        <input id="b-titulo" type="text" [(ngModel)]="titulo" (keyup.enter)="buscar()">
+      </div>
+
+      <div class="campo">
+        <label for="b-autor">Autor:</label>
+        <input id="b-autor" type="text" [(ngModel)]="autor" (keyup.enter)="buscar()">
+      </div>
+
+      <div class="campo">
+        <label for="b-area">Areas:</label>
+        <select id="b-area" [(ngModel)]="coda" (change)="buscar()">
+          <option [ngValue]="null">Seleccionar una Área ..</option>
+          @for (a of areas; track a.id) {
+            <option [ngValue]="a.id">{{ a.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="b-editorial">Editoriales:</label>
+        <select id="b-editorial" [(ngModel)]="code" (change)="buscar()">
+          <option [ngValue]="null">Seleccionar una Editorial ..</option>
+          @for (e of editoriales; track e.id) {
+            <option [ngValue]="e.id">{{ e.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="b-tipo">Tipos:</label>
+        <select id="b-tipo" [(ngModel)]="codtipo" (change)="buscar()">
+          <option [ngValue]="null">Seleccionar un Tipo ..</option>
+          @for (t of tipos; track t.id) {
+            <option [ngValue]="t.id">{{ t.nombre }}</option>
+          }
+        </select>
+      </div>
+
+    </div>
+  </fieldset>
+
+  <fieldset class="busqueda-grupo">
+    <legend>Resultados de Busqueda:</legend>
+
+    <p class="busqueda-cantidad">Cantidades encontradas: <strong>{{ total }}</strong></p>
+
+    <div class="busqueda-tabla-wrap">
+      <table class="busqueda-tabla">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>EJEMPLARES ENCONTRADOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of resultados; track e.codt + '-' + e.codtipo; let i = $index) {
+            <tr>
+              <td class="col-num">{{ numero(i) }}</td>
+              <td>
+                <a class="busqueda-titulo" [routerLink]="['/ejemplar-digital', e.codt, e.codtipo]">{{ e.titulo }}</a>
+                <div class="busqueda-datos">
+                  {{ e.autores || 'Sin autor' }} · {{ e.editorial }} · {{ e.fecha || 's/f' }} · {{ e.area }} · {{ e.tipo }}
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2" class="gestion-vacio">No se encontraron ejemplares.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginador
+      [pagina]="pagina"
+      [totalPaginas]="totalPaginas"
+      (paginaChange)="cambiarPagina($event)">
+    </app-paginador>
+
+  </fieldset>
+
+</div>

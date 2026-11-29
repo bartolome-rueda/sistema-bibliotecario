@@ -1,0 +1,18 @@
+<div class="gestion-overlay">
+  <div class="gestion-modal confirmacion">
+
+    <div class="gestion-modal-body">
+      {{ mensaje() }}
+    </div>
+
+    <div class="gestion-modal-footer">
+      <button type="button" class="btn btn-primary" (click)="onAceptar()">
+        Aceptar
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancelar()">
+        Cancelar
+      </button>
+    </div>
+
+  </div>
+</div>

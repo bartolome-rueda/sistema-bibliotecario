@@ -1,0 +1,7 @@
+@if (authService.avisoVencimiento() && authService.usuarioActual()) {
+  <app-dialogo-confirmacion
+    mensaje="Su sesión está por vencer. ¿Desea continuar conectado? (Aceptar renueva la sesión)"
+    (aceptar)="renovar()"
+    (cancelar)="cerrar()">
+  </app-dialogo-confirmacion>
+}

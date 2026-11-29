@@ -1,0 +1,65 @@
+<div class="modificar-foto">
+
+  <div class="modificar-foto-header">
+    <span>Modificar Foto..</span>
+  </div>
+
+  <div class="modificar-foto-body">
+
+    <div class="foto-selector">
+
+      <label for="nuevaFoto">
+        Nueva Foto:
+      </label>
+
+      <input
+  id="nuevaFoto"
+  type="text"
+  [value]="nombreArchivo"
+  readonly>
+
+    <input
+      #selectorArchivo
+      type="file"
+      accept="image/*"
+      hidden
+      (change)="seleccionarFoto($event)">
+
+    <button
+      type="button"
+      class="browse-button"
+      (click)="selectorArchivo.click()">
+      Browse
+    </button>
+
+    </div>
+
+    @if (mensajeError) {
+      <div class="modificar-foto-error">
+        {{ mensajeError }}
+      </div>
+    }
+
+    <div class="modificar-foto-actions">
+
+      <button
+        type="button"
+        class="modificar-button"
+        [disabled]="subiendo"
+        (click)="modificar()">
+        {{ subiendo ? 'Subiendo...' : 'Modificar' }}
+      </button>
+
+      <button
+        type="button"
+        class="cancelar-button"
+        [disabled]="subiendo"
+        (click)="cancelarOperacion()">
+        Cancelar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

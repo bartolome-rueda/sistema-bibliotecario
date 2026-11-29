@@ -1,0 +1,368 @@
+CREATE TABLE PERSONAS (
+    CODPER INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(60) NOT NULL,
+    AP VARCHAR(40),
+    AM VARCHAR(40),
+    GENERO VARCHAR(1) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    TIPOPER VARCHAR(1) NOT NULL,
+    FOTO VARCHAR(40),
+    CONSTRAINT PK_PERSONAS PRIMARY KEY (CODPER)
+);
+CREATE TABLE DATOS (
+    CI INTEGER NOT NULL,
+    CODPER INTEGER NOT NULL,
+    CONSTRAINT PK_DATOS PRIMARY KEY (CI),
+    CONSTRAINT FK_DATOS_PERSONAS FOREIGN KEY (CODPER)
+        REFERENCES PERSONAS(CODPER)
+);
+CREATE TABLE TELEFONOS (
+    CODPER INTEGER NOT NULL,
+    NUMERO VARCHAR(20) NOT NULL,
+    CONSTRAINT PK_TELEFONOS
+        PRIMARY KEY (CODPER, NUMERO),
+    CONSTRAINT FK_TELEFONOS_PERSONAS
+        FOREIGN KEY (CODPER)
+        REFERENCES PERSONAS(CODPER)
+);
+CREATE TABLE USUARIOS (
+    LOGIN VARCHAR(15) NOT NULL,
+    PASSWD VARCHAR(200) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CODPER INTEGER NOT NULL,
+    CONSTRAINT PK_USUARIOS
+        PRIMARY KEY (LOGIN),
+    CONSTRAINT FK_USUARIOS_PERSONAS
+        FOREIGN KEY (CODPER)
+        REFERENCES PERSONAS(CODPER)
+);
+select *from usuarios
+CREATE TABLE ROLES (
+    CODR INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(40) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_ROLES PRIMARY KEY (CODR)
+);
+CREATE TABLE ROLUSU (
+    CODR INTEGER NOT NULL,
+    LOGIN VARCHAR(15) NOT NULL,
+    CONSTRAINT PK_ROLUSU
+        PRIMARY KEY (CODR, LOGIN),
+    CONSTRAINT FK_ROLUSU_ROLES
+        FOREIGN KEY (CODR)
+        REFERENCES ROLES(CODR),
+    CONSTRAINT FK_ROLUSU_USUARIOS
+        FOREIGN KEY (LOGIN)
+        REFERENCES USUARIOS(LOGIN)
+);
+CREATE TABLE MENUS (
+    CODM INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(40) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_MENUS PRIMARY KEY (CODM)
+);
+CREATE TABLE ROLME (
+    CODR INTEGER NOT NULL,
+    CODM INTEGER NOT NULL,
+    CONSTRAINT PK_ROLME
+        PRIMARY KEY (CODR, CODM),
+    CONSTRAINT FK_ROLME_ROLES
+        FOREIGN KEY (CODR)
+        REFERENCES ROLES(CODR),
+    CONSTRAINT FK_ROLME_MENUS
+        FOREIGN KEY (CODM)
+        REFERENCES MENUS(CODM)
+);
+CREATE TABLE PROCESOS (
+    CODP INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(40) NOT NULL,
+    ENLACE VARCHAR(60) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_PROCESOS PRIMARY KEY (CODP)
+);
+CREATE TABLE MEPRO (
+    CODM INTEGER NOT NULL,
+    CODP INTEGER NOT NULL,
+    CONSTRAINT PK_MEPRO
+        PRIMARY KEY (CODM, CODP),
+    CONSTRAINT FK_MEPRO_MENUS
+        FOREIGN KEY (CODM)
+        REFERENCES MENUS(CODM),
+    CONSTRAINT FK_MEPRO_PROCESOS
+        FOREIGN KEY (CODP)
+        REFERENCES PROCESOS(CODP)
+);
+-- B-6. AREAS
+
+CREATE TABLE AREAS (
+    CODA INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(40) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_AREAS PRIMARY KEY (CODA)
+);
+ALTER TABLE AREAS ADD COLUMN OBSERVACION VARCHAR(100);
+ALTER TABLE AREAS DROP COLUMN OBSERVACI;
+
+SELECT *FROM AREAS 
+
+-- B-7. EDITORIALES
+CREATE TABLE EDITORIALES (
+    CODE INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(40) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_EDITORIALES PRIMARY KEY (CODE)
+);
+
+-- B-8. TIPOS
+-- SW: 1 = requiere subir documento digital, 0 = es por defecto (impreso)
+CREATE TABLE TIPOS (
+    CODTIPO INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(40) NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    SW INTEGER NOT NULL,
+    CONSTRAINT PK_TIPOS PRIMARY KEY (CODTIPO)
+);
+
+CREATE TABLE AUTORES (
+    CODA INTEGER GENERATED ALWAYS AS IDENTITY,
+    NOMBRE VARCHAR(60) NOT NULL,
+    AP VARCHAR(40),
+    AM VARCHAR(40),
+    GENERO VARCHAR(1),
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_AUTORES PRIMARY KEY (CODA)
+);
+
+-- ---------------------------------------------------------
+-- B-10. TEXTOS
+-- ESTADO: no está en el diccionario original, se agregó para
+-- soportar la baja lógica (Activos/Bajas) que exige B-10.
+-- ---------------------------------------------------------
+CREATE TABLE TEXTOS (
+    CODT INTEGER GENERATED ALWAYS AS IDENTITY,
+    TITULO VARCHAR(150) NOT NULL,
+    RESUMEN VARCHAR(1000),
+    ISBN VARCHAR(20),
+    EDICION INTEGER,
+    FECHAPUB DATE,
+    CODA INTEGER NOT NULL,
+    CODE INTEGER NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CONSTRAINT PK_TEXTOS PRIMARY KEY (CODT),
+    CONSTRAINT FK_TEXTOS_AREAS
+        FOREIGN KEY (CODA) REFERENCES AREAS(CODA),
+    CONSTRAINT FK_TEXTOS_EDITORIALES
+        FOREIGN KEY (CODE) REFERENCES EDITORIALES(CODE)
+);
+
+-- ---------------------------------------------------------
+-- Relación TEXTOS <-> TIPOS (tabla TIPOTEX del diccionario)
+-- DOCUM: nombre del archivo digital, solo cuando el Tipo
+-- elegido tiene SW = 1.
+-- ---------------------------------------------------------
+CREATE TABLE TIPOTEX (
+    CODT INTEGER NOT NULL,
+    CODTIPO INTEGER NOT NULL,
+    DOCUM VARCHAR(200),
+    CONSTRAINT PK_TIPOTEX PRIMARY KEY (CODT, CODTIPO),
+    CONSTRAINT FK_TIPOTEX_TEXTOS
+        FOREIGN KEY (CODT) REFERENCES TEXTOS(CODT),
+    CONSTRAINT FK_TIPOTEX_TIPOS
+        FOREIGN KEY (CODTIPO) REFERENCES TIPOS(CODTIPO)
+);
+ SELECT *FROM TIPOTEX
+-- ---------------------------------------------------------
+-- Relación TEXTOS <-> AUTORES (tabla ESCRIBEN del diccionario)
+-- ---------------------------------------------------------
+CREATE TABLE ESCRIBEN (
+    CODA INTEGER NOT NULL,
+    CODT INTEGER NOT NULL,
+    CONSTRAINT PK_ESCRIBEN PRIMARY KEY (CODA, CODT),
+    CONSTRAINT FK_ESCRIBEN_AUTORES
+        FOREIGN KEY (CODA) REFERENCES AUTORES(CODA),
+    CONSTRAINT FK_ESCRIBEN_TEXTOS
+        FOREIGN KEY (CODT) REFERENCES TEXTOS(CODT)
+);
+
+
+CREATE TABLE EJEMPLARES (
+    CODINV INTEGER NOT NULL,
+    DISPONIBLE INTEGER NOT NULL,
+    ESTADO INTEGER NOT NULL,
+    CODT INTEGER NOT NULL,
+    PER_RESP VARCHAR(15) NOT NULL,
+    PER_ANULA VARCHAR(15),
+    CONSTRAINT PK_EJEMPLARES PRIMARY KEY (CODINV),
+    CONSTRAINT FK_EJEMPLARES_TEXTOS
+        FOREIGN KEY (CODT) REFERENCES TEXTOS(CODT),
+    CONSTRAINT FK_EJEMPLARES_PER_RESP
+        FOREIGN KEY (PER_RESP) REFERENCES USUARIOS(LOGIN),
+    CONSTRAINT FK_EJEMPLARES_PER_ANULA
+        FOREIGN KEY (PER_ANULA) REFERENCES USUARIOS(LOGIN)
+);
+
+select *from usuarios
+select *from personas
+SELECT *FROM ROLES 
+SELECT *FROM ROLUSU
+SELECT *FROM PROCESOS
+
+SELECT * FROM  MEPRO;
+SELECT * FROM  ROLME;
+SELECT * FROM  PROCESOS;
+SELECT * FROM  MENUS;
+
+INSERT INTO AREAS (NOMBRE, ESTADO) VALUES
+  ('Ciencias de la Computación', 1),
+  ('Literatura', 1);
+
+INSERT INTO EDITORIALES (NOMBRE, ESTADO) VALUES
+  ('Alfaomega', 1),
+  ('Planeta', 1);
+
+INSERT INTO TIPOS (NOMBRE, ESTADO, SW) VALUES
+  ('Libro Impreso', 1, 0),
+  ('Libro Digital', 1, 1);
+
+INSERT INTO AUTORES (NOMBRE, AP, AM, GENERO, ESTADO) VALUES
+  ('Gabriel', 'García', 'Márquez', 'M', 1);
+
+
+select *from autores
+
+
+INSERT INTO MENUS ( NOMBRE, ESTADO) VALUES
+  ( 'Catálogo',            1),  -- Áreas, Editoriales, Tipos, Autores
+  ( 'Textos y Ejemplares', 1),  -- Textos, Ejemplares
+  ( 'Circulación',         1),  -- Préstamos, Devoluciones, Anulación
+  ( 'Usuarios',            1),  -- Gestión Usuarios
+  ( 'Seguridad',           1),  -- Roles, Menús
+  ( 'Asignaciones',        1);  -- Procesos↔Menú, Menú↔Rol, Rol↔Usuario
+
+INSERT INTO PROCESOS ( NOMBRE, ENLACE, ESTADO) VALUES
+  -- Ya implementados y navegables:
+  (  'Gestión Áreas',                  '/gestion-areas',           1),
+  ( 'Gestión Editoriales',            '/gestion-editoriales',     1),
+  ( 'Gestión de Tipos',               '/gestion-tipos',           1),
+  ( 'Gestión Autores',                '/gestion-autores',         1),
+  (  'Gestión Textos',                 '/gestion-textos',          1),
+  (  'Gestión de Ejemplares',          '/gestion-ejemplares',      1),
+  ( 'Gestión Usuarios',               '/gestion-usuarios',        1),
+  -- Pendientes (enlace listo, pantalla todavía no existe):
+  (  'Gestión Préstamos de Ejemplares','/gestion-prestamos',       1),
+  ( 'Gestión Devoluciones',           '/gestion-devoluciones',    1),
+  ( 'Anulación de Devoluciones',      '/anulacion-devoluciones',  1),
+  ( 'Gestión Roles',                  '/gestion-roles',           1),
+  ( 'Gestión Menús',                  '/gestion-menus',           1),
+  ( 'Asignar Procesos a un Menú',     '/asignar-procesos-menu',   1),
+  ( 'Asignar Menús a un Rol',         '/asignar-menus-rol',       1),
+  ('Asignar Roles a un Usuario',     '/asignar-roles-usuario',   1);
+
+INSERT INTO MEPRO (CODM, CODP)
+SELECT m.CODM, p.CODP
+FROM (VALUES
+  ('Catálogo', '/gestion-areas'),
+  ('Catálogo', '/gestion-editoriales'),
+  ('Catálogo', '/gestion-tipos'),
+  ('Catálogo', '/gestion-autores'),
+  ('Textos y Ejemplares', '/gestion-textos'),
+  ('Textos y Ejemplares', '/gestion-ejemplares'),
+  ('Circulación', '/gestion-prestamos'),
+  ('Circulación', '/gestion-devoluciones'),
+  ('Circulación', '/anulacion-devoluciones'),
+  ('Usuarios', '/gestion-usuarios'),
+  ('Seguridad', '/gestion-roles'),
+  ('Seguridad', '/gestion-menus'),
+  ('Asignaciones', '/asignar-procesos-menu'),
+  ('Asignaciones', '/asignar-menus-rol'),
+  ('Asignaciones', '/asignar-roles-usuario')
+) AS pares(nombre_menu, enlace_proceso)
+JOIN MENUS m    ON m.NOMBRE = pares.nombre_menu
+JOIN PROCESOS p ON p.ENLACE = pares.enlace_proceso;
+
+SELECT m.NOMBRE AS menu, p.NOMBRE AS proceso, p.ENLACE
+FROM MEPRO mp
+JOIN MENUS m ON m.CODM = mp.CODM
+JOIN PROCESOS p ON p.CODP = mp.CODP
+ORDER BY m.NOMBRE, p.NOMBRE;
+
+SELECT * FROM ROLES;
+
+INSERT INTO ROLME (CODR, CODM)
+SELECT r.CODR, m.CODM
+FROM (VALUES
+  ('Administrador', 'Catálogo'),
+  ('Administrador', 'Textos y Ejemplares'),
+  ('Administrador', 'Circulación'),
+  ('Administrador', 'Usuarios'),
+  ('Administrador', 'Seguridad'),
+  ('Administrador', 'Asignaciones'),
+
+  ('Bibliotecario', 'Catálogo'),
+  ('Bibliotecario', 'Textos y Ejemplares'),
+  ('Bibliotecario', 'Circulación'),
+
+  ('Consulta', 'Catálogo'),
+  ('Consulta', 'Textos y Ejemplares')
+) AS pares(nombre_rol, nombre_menu)
+JOIN ROLES r ON r.NOMBRE = pares.nombre_rol
+JOIN MENUS m ON m.NOMBRE = pares.nombre_menu;
+
+
+   SELECT * FROM TIPOTEX ORDER BY 1 DESC;
+   SELECT FOTO FROM PERSONAS WHERE FOTO IS NOT NULL;
+CREATE TABLE MPRESTAMO (
+    CODP      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    FECHA     DATE        NOT NULL,
+    FINI      DATE        NOT NULL,
+    FFIN      DATE        NOT NULL,
+    TIPOPRES  INTEGER     NOT NULL,
+    ESTADO    INTEGER     NOT NULL DEFAULT 1,
+    CI        INTEGER     NOT NULL,
+    LOGIN     VARCHAR(15) NOT NULL,
+    CONSTRAINT FK_MPRESTAMO_DATOS    FOREIGN KEY (CI)    REFERENCES DATOS (CI),
+    CONSTRAINT FK_MPRESTAMO_USUARIOS FOREIGN KEY (LOGIN) REFERENCES USUARIOS (LOGIN),
+    CONSTRAINT CK_MPRESTAMO_TIPO     CHECK (TIPOPRES IN (1, 2)),
+    CONSTRAINT CK_MPRESTAMO_ESTADO   CHECK (ESTADO IN (0, 1)),
+    CONSTRAINT CK_MPRESTAMO_FECHAS   CHECK (FFIN >= FINI)
+);
+
+CREATE TABLE DPRESTAMO (
+    CODP    INTEGER NOT NULL,
+    CODINV  INTEGER NOT NULL,
+    ESTADO  INTEGER NOT NULL DEFAULT 1,
+    CONSTRAINT PK_DPRESTAMO PRIMARY KEY (CODP, CODINV),
+    CONSTRAINT FK_DPRESTAMO_MPRESTAMO FOREIGN KEY (CODP)   REFERENCES MPRESTAMO (CODP),
+    CONSTRAINT FK_DPRESTAMO_EJEMPLARES FOREIGN KEY (CODINV) REFERENCES EJEMPLARES (CODINV),
+    CONSTRAINT CK_DPRESTAMO_ESTADO CHECK (ESTADO IN (0, 1))
+);
+
+CREATE TABLE MDEVOL (
+    CODD    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    FECHA   DATE        NOT NULL,
+    ESTADO  INTEGER     NOT NULL DEFAULT 1,
+    LOGIN   VARCHAR(15) NOT NULL,
+    CODP    INTEGER     NOT NULL,
+    CONSTRAINT FK_MDEVOL_USUARIOS  FOREIGN KEY (LOGIN) REFERENCES USUARIOS (LOGIN),
+    CONSTRAINT FK_MDEVOL_MPRESTAMO FOREIGN KEY (CODP)  REFERENCES MPRESTAMO (CODP),
+    CONSTRAINT CK_MDEVOL_ESTADO    CHECK (ESTADO IN (0, 1))
+);
+
+-- ------------------------------------------------------------
+-- DDEVOL : detalle (ejemplares devueltos en cada devolucion)
+-- ------------------------------------------------------------
+CREATE TABLE DDEVOL (
+    CODD    INTEGER NOT NULL,
+    CODINV  INTEGER NOT NULL,
+    CONSTRAINT PK_DDEVOL PRIMARY KEY (CODD, CODINV),
+    CONSTRAINT FK_DDEVOL_MDEVOL     FOREIGN KEY (CODD)   REFERENCES MDEVOL (CODD),
+    CONSTRAINT FK_DDEVOL_EJEMPLARES FOREIGN KEY (CODINV) REFERENCES EJEMPLARES (CODINV)
+);
+
+-- ------------------------------------------------------------
+-- Indices de apoyo para los filtros de las pantallas NO IMPLEMENTADO
+-- Agiliza el proceso de busqueda en miles de datos
+-- ------------------------------------------------------------
+CREATE INDEX IX_MPRESTAMO_CI     ON MPRESTAMO (CI);
+CREATE INDEX IX_MPRESTAMO_FECHA  ON MPRESTAMO (FINI, FFIN);
+CREATE INDEX IX_MDEVOL_CODP      ON MDEVOL (CODP);

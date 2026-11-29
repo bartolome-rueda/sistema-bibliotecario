@@ -1,0 +1,150 @@
+<div class="gestion-panel">
+
+  <div class="gestion-header">
+    <h2>Gestión Devoluciones:</h2>
+  </div>
+
+  <div class="gestion-maestro-detalle">
+    <div class="gestion-toolbar">
+      <div class="campo">
+        <label>Fecha inicio</label>
+        <input type="date" [(ngModel)]="fechaInicio" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label>Fecha fin</label>
+        <input type="date" [(ngModel)]="fechaFin" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label>Estudiante</label>
+        <input type="text" placeholder="Nombre y apellido..." [(ngModel)]="estudianteFiltro" (keyup.enter)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label>Nro. Inventario</label>
+        <input type="text" placeholder="Nº inventario..." [(ngModel)]="inventarioFiltro" (keyup.enter)="cargar()">
+      </div>
+
+      <div class="gestion-radios">
+        <label>
+          <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'prestados'" (change)="cambiarEstadoFiltro('prestados')">
+          Prestados
+        </label>
+        <label>
+          <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'devueltos'" (change)="cambiarEstadoFiltro('devueltos')">
+          Devueltos
+        </label>
+      </div>
+
+    </div>
+
+    <div class="gestion-tabla-wrap">
+      <table class="gestion-tabla">
+        <thead>
+          <tr>
+            <th class="col-icon">#</th>
+            <th>CodPres.</th>
+            <th>Fecha</th>
+            <th>Estudiante</th>
+            <th>F. Inicio</th>
+            <th>F. Fin</th>
+            <th>Tipo Pres.</th>
+            <th class="col-icon">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of prestamosPagina; track p.codp) {
+            <tr (click)="seleccionar(p)" style="cursor:pointer">
+              <td class="col-icon">
+                <input type="radio" name="prestamoSeleccionado" [checked]="prestamoSeleccionado?.codp === p.codp">
+              </td>
+              <td>{{ p.codp }}</td>
+              <td>{{ p.fecha }}</td>
+              <td>{{ p.estudiante }}</td>
+              <td>{{ p.fini }}</td>
+              <td>{{ p.ffin }}</td>
+              <td>{{ tipoTexto(p.tipopres) }}</td>
+              <td class="col-icon">
+                <i class="bi estado-icon"
+                   [class.bi-hand-thumbs-up-fill]="p.estado === 1"
+                   [class.bi-hand-thumbs-down-fill]="p.estado !== 1"
+                   [class.activo]="p.estado === 1"
+                   [class.baja]="p.estado !== 1"></i>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="gestion-vacio">No hay préstamos para mostrar.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginador
+      [pagina]="pagina"
+      [totalPaginas]="totalPaginas"
+      (paginaChange)="irAPagina($event)">
+    </app-paginador>
+
+    <div class="gestion-detalle-titulo">:: Detalle de Préstamo ::</div>
+
+    <div class="gestion-tabla-wrap">
+      <table class="gestion-tabla">
+        <thead>
+          <tr>
+            <th class="col-icon">Devolver</th>
+            <th>Cod. Inv.</th>
+            <th>Título</th>
+            <th class="col-icon">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of detalle; track d.codinv) {
+            <tr>
+              <td class="col-icon">
+                @if (d.estado === 1) {
+                  <input type="checkbox" [checked]="marcados.has(d.codinv)" (change)="alternarMarca(d.codinv)">
+                } @else {
+                  <input type="checkbox" checked disabled>
+                }
+              </td>
+              <td>{{ d.codinv }}</td>
+              <td>{{ d.titulo }}</td>
+              <td class="col-icon">
+                <i class="bi estado-icon"
+                   [title]="d.estado === 1 ? 'Prestado' : 'Devuelto'"
+                   [class.bi-box-arrow-right]="d.estado === 1"
+                   [class.bi-check-circle-fill]="d.estado !== 1"
+                   [class.baja]="d.estado === 1"
+                   [class.activo]="d.estado !== 1"></i>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="gestion-vacio">Seleccione un Préstamo de la lista para ver su detalle.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="devolucion-acciones">
+      <button type="button" class="btn btn-primary" [disabled]="!hayMarcados" (click)="solicitarGuardar()">
+        <i class="bi bi-save"></i>
+        Guardar Devolución
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+@if (mostrarConfirmacion) {
+  <app-dialogo-confirmacion
+    [mensaje]="mensajeConfirmacion"
+    (aceptar)="onConfirmar()"
+    (cancelar)="onCancelarConfirmacion()">
+  </app-dialogo-confirmacion>
+}

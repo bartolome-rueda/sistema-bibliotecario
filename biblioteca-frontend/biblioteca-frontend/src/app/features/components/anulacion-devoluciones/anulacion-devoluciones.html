@@ -1,0 +1,130 @@
+<div class="gestion-panel">
+
+  <div class="gestion-header">
+    <h2>Anulación de Devoluciones:</h2>
+  </div>
+
+  <div class="gestion-maestro-detalle">
+    <div class="gestion-toolbar">
+      <div class="campo">
+        <label>Fecha inicio</label>
+        <input type="date" [(ngModel)]="fechaInicio" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label>Fecha fin</label>
+        <input type="date" [(ngModel)]="fechaFin" (change)="cargar()">
+      </div>
+
+      <div class="campo">
+        <label>Estudiante</label>
+        <input type="text" placeholder="Nombre y apellido..." [(ngModel)]="estudianteFiltro" (keyup.enter)="cargar()">
+      </div>
+
+      <div class="gestion-radios">
+        <label>
+          <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'activos'" (change)="cambiarEstadoFiltro('activos')">
+          Activos
+        </label>
+        <label>
+          <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'bajas'" (change)="cambiarEstadoFiltro('bajas')">
+          Bajas
+        </label>
+        <label>
+          <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'todos'" (change)="cambiarEstadoFiltro('todos')">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <div class="gestion-tabla-wrap">
+      <table class="gestion-tabla">
+        <thead>
+          <tr>
+            <th class="col-icon">#</th>
+            <th>Cod. Dev.</th>
+            <th>Fecha</th>
+            <th>Estudiante</th>
+            <th class="col-icon">Estado</th>
+            <th class="col-icon">B</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of devolucionesPagina; track d.codd) {
+            <tr (click)="seleccionar(d)" style="cursor:pointer">
+              <td class="col-icon">
+                <input type="radio" name="devolucionSeleccionada" [checked]="devolucionSeleccionada?.codd === d.codd">
+              </td>
+              <td>{{ d.codd }}</td>
+              <td>{{ d.fecha }}</td>
+              <td>{{ d.estudiante }}</td>
+              <td class="col-icon">
+                <i class="bi estado-icon"
+                   [class.bi-hand-thumbs-up-fill]="d.estado === 1"
+                   [class.bi-hand-thumbs-down-fill]="d.estado !== 1"
+                   [class.activo]="d.estado === 1"
+                   [class.baja]="d.estado !== 1"></i>
+              </td>
+              <td class="col-icon">
+                @if (d.estado === 1) {
+                  <button type="button" class="icon-btn eliminar" title="Anular devolución"
+                          (click)="$event.stopPropagation(); solicitarAnular(d)">
+                    <i class="bi bi-x-circle-fill"></i>
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="gestion-vacio">No hay devoluciones para mostrar.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginador
+      [pagina]="pagina"
+      [totalPaginas]="totalPaginas"
+      (paginaChange)="irAPagina($event)">
+    </app-paginador>
+
+    <div class="gestion-detalle-titulo">:: Detalle de Devolución ::</div>
+
+    <div class="gestion-tabla-wrap">
+      <table class="gestion-tabla">
+        <thead>
+          <tr>
+            <th>Cod. Inv.</th>
+            <th>Título</th>
+            <th class="col-icon">Devuelto</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of detalle; track e.codinv) {
+            <tr>
+              <td>{{ e.codinv }}</td>
+              <td>{{ e.titulo }}</td>
+              <td class="col-icon"><input type="checkbox" checked disabled></td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="gestion-vacio">Seleccione una Devolución de la lista para ver su detalle.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+@if (mostrarConfirmacion) {
+  <app-dialogo-confirmacion
+    [mensaje]="mensajeConfirmacion"
+    (aceptar)="onConfirmar()"
+    (cancelar)="onCancelarConfirmacion()">
+  </app-dialogo-confirmacion>
+}

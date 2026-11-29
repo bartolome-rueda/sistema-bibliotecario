@@ -1,0 +1,75 @@
+<div class="menu-principal">
+
+  <div class="menu-principal-header">
+    MENÚ PRINCIPAL
+  </div>
+
+  <div class="menu-principal-body">
+    <a
+      class="menu-inicio"
+      routerLink="/"
+      routerLinkActive="activo"
+      [routerLinkActiveOptions]="{ exact: true }">
+      <i class="bi bi-house-door-fill"></i>
+      <span>Inicio</span>
+    </a>
+    @for (grupo of grupos(); track grupo.codm) {
+
+      <div class="menu-grupo">
+
+        <button
+          type="button"
+          class="menu-grupo-header"
+          (click)="alternarGrupo(grupo.codm)"
+          [attr.aria-expanded]="estaAbierto(grupo.codm)">
+
+          <i class="bi bi-folder-fill"></i>
+
+          <span class="menu-grupo-nombre">
+            {{ grupo.nombreMenu }}
+          </span>
+
+          <i
+            class="bi menu-grupo-toggle"
+            [class.bi-dash-lg]="estaAbierto(grupo.codm)"
+            [class.bi-plus-lg]="!estaAbierto(grupo.codm)">
+          </i>
+
+        </button>
+
+        @if (estaAbierto(grupo.codm)) {
+
+          <div class="menu-grupo-procesos">
+
+            @for (proceso of grupo.procesos; track proceso.codp) {
+
+              <a
+                class="menu-item-process"
+                [routerLink]="proceso.enlace"
+                routerLinkActive="activo">
+
+                <span class="menu-item-dot"></span>
+
+                {{ proceso.nombreProceso }}
+
+              </a>
+
+            }
+
+          </div>
+
+        }
+
+      </div>
+
+    } @empty {
+
+      <div class="menu-vacio">
+        No hay opciones de menú asignadas a este rol.
+      </div>
+
+    }
+
+  </div>
+
+</div>

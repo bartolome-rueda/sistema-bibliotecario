@@ -1,0 +1,57 @@
+<div class="autenticacion">
+
+  <div class="autenticacion-header">
+    Conexión al sistema..
+  </div>
+
+  <div class="autenticacion-body">
+    <div class="form-group">
+      <label for="usuario">
+        Usuario
+      </label>
+      <input
+        id="usuario"
+        type="text"
+        [(ngModel)]="usuario">
+    </div>
+    <div class="form-group">
+      <label for="password">
+        Password
+      </label>
+      <input
+        id="password"
+        type="password"
+        [(ngModel)]="password"
+        (keyup.enter)="aceptar()">
+    </div>
+
+  </div>
+   @if (mensaje) {
+
+  <div class="alert alert-info" role="alert">
+    <div
+    [class.mensaje-error]="!loginExitoso"
+    [class.mensaje-exito]="loginExitoso">
+    {{ mensaje }}
+  </div>
+  </div>
+
+   }
+  <div class="autenticacion-actions">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="aceptar()"
+      (keyup.enter)="aceptar()">
+      Aceptar
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="cancelar()">
+      Cancelar
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,168 @@
+.user-menu {
+  position: relative;
+  width: 350px;
+  min-height: 155px;
+  display: flex;
+
+  padding: 14px;
+  background-color: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e6ef);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(23, 28, 55, 0.14));
+  font-family: var(--font-sans, 'Inter', sans-serif);
+}
+
+.user-menu::before {
+  content: "";
+  position: absolute;
+
+  top: -8px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  background-color: var(--color-surface, #ffffff);
+  border-left: 1px solid var(--color-border, #e2e6ef);
+  border-top: 1px solid var(--color-border, #e2e6ef);
+  border-radius: 3px 0 0 0;
+  transform: rotate(45deg);
+}
+
+.user-menu-photo {
+  position: relative;
+  width: 140px;
+  height: 132px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--color-primary, #4f5df7);
+  border-radius: var(--radius-sm, 8px);
+}
+
+.user-menu-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.change-photo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 30px;
+  border: none;
+  background-color: rgba(24, 28, 58, 0.72);
+  backdrop-filter: blur(2px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.change-photo:hover {
+  background-color: rgba(24, 28, 58, 0.9);
+}
+
+.user-menu-info {
+  flex: 1;
+  min-width: 0; 
+  display: flex;
+  flex-direction: column;
+  margin-left: 22px;
+  padding-top: 18px;
+}
+
+.user-menu-name {
+  width: 100%;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text, #1f2430);
+  white-space: normal; 
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.user-menu-separator {
+  width: 100%;
+  margin-top: 18px;
+  border-top: 1px solid var(--color-border, #e2e6ef);
+}
+
+.user-menu-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.connect-button {
+  width: 148px;
+  height: 38px;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary, #4f5df7),
+    var(--color-primary-dark, #3a45d9)
+  );
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79, 93, 247, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.connect-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(79, 93, 247, 0.4);
+}
+
+.connect-button:active {
+  transform: translateY(0);
+}
+
+.autenticacion-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(20, 23, 46, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 2000;
+}
+
+.modificar-foto-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(20, 23, 46, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 2000;
+}
+
+@media (max-width: 480px) {
+  .user-menu {
+    width: min(320px, calc(100vw - 24px));
+  }
+
+  .user-menu-photo {
+    width: 110px;
+    height: 118px;
+  }
+  
+  .user-menu-info {
+    margin-left: 16px;
+  }
+}

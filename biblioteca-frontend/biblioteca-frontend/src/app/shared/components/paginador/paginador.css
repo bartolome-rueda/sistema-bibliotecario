@@ -1,0 +1,65 @@
+:host {
+  --pag-activo-bg: #0b66e4;
+  --pag-activo-texto: #ffffff;
+  --pag-numero-texto: #344054;
+  --pag-numero-hover-bg: #eef1ff;
+  --pag-flecha-color: #8a8f98;
+  --pag-flecha-hover-color: #344054;
+  --pag-borde: #e2e6ef;
+}
+
+.paginador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.paginador-numero,
+.paginador-flecha {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+
+  border: 1px solid var(--pag-borde);
+  border-radius: 999px;
+
+  background-color: #ffffff;
+  color: var(--pag-numero-texto);
+
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.paginador-numero:hover:not(.activo) {
+  background-color: var(--pag-numero-hover-bg);
+  border-color: var(--pag-activo-bg);
+}
+
+.paginador-numero.activo {
+  background-color: var(--pag-activo-bg);
+  border-color: var(--pag-activo-bg);
+  color: var(--pag-activo-texto);
+}
+
+.paginador-flecha {
+  color: var(--pag-flecha-color);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.paginador-flecha:hover:not(:disabled) {
+  color: var(--pag-flecha-hover-color);
+  border-color: var(--pag-flecha-hover-color);
+}
+
+.paginador-flecha:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

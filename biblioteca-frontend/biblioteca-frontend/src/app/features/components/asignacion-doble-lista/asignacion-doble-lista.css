@@ -1,0 +1,16 @@
+.asignacion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.asignacion-col {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .asignacion-grid {
+    grid-template-columns: 1fr;
+  }
+}

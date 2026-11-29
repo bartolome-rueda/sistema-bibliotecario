@@ -1,0 +1,203 @@
+<ion-content [fullscreen]="true" class="pg">
+
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="hero">
+    <div class="hero-fila">
+      <div class="usuario">
+        <div class="avatar">
+          <img *ngIf="fotoUrl && !fotoFallo" [src]="fotoUrl" alt="Foto de perfil" (error)="fotoFallo = true">
+          <ng-container *ngIf="!fotoUrl || fotoFallo">{{ iniciales }}</ng-container>
+        </div>
+        <div class="saludo">
+          <small>Hola</small>
+          <h1>{{ nombre }}</h1>
+        </div>
+      </div>
+      <button class="btn-salir" type="button" (click)="confirmarSalir()" aria-label="Cerrar sesión">
+        <ion-icon name="log-out-outline"></ion-icon>
+        <span>Salir</span>
+      </button>
+    </div>
+
+    <h2 class="titulo">Mis préstamos</h2>
+
+    <div class="stats">
+      <div class="stat">
+        <ion-icon name="library-outline"></ion-icon>
+        <b>{{ total }}</b><span>Total</span>
+      </div>
+      <div class="stat s-warn">
+        <ion-icon name="time-outline"></ion-icon>
+        <b>{{ pendientes }}</b><span>Pendientes</span>
+      </div>
+      <div class="stat s-ok">
+        <ion-icon name="checkmark-circle"></ion-icon>
+        <b>{{ entregados }}</b><span>Entregados</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== cuerpo ===== -->
+  <section class="cuerpo">
+
+    <ion-segment class="filtros" [value]="filtro" (ionChange)="cambiarFiltro($event)">
+      <ion-segment-button value="todos"><ion-label>Todos</ion-label></ion-segment-button>
+      <ion-segment-button value="pendientes"><ion-label>Pendientes</ion-label></ion-segment-button>
+      <ion-segment-button value="entregados"><ion-label>Entregados</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <!-- cargando -->
+    <ng-container *ngIf="cargando">
+      <div class="tarjeta esqueleto" *ngFor="let i of esqueleto">
+        <ion-skeleton-text animated style="width: 45%; height: 16px"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 75%; height: 12px"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 60%; height: 12px"></ion-skeleton-text>
+      </div>
+    </ng-container>
+
+    <!-- error -->
+    <div class="vacio" *ngIf="!cargando && error">
+      <ion-icon name="alert-circle"></ion-icon>
+      <p>{{ error }}</p>
+      <button class="btn-reintentar" type="button" (click)="cargar()">
+        <ion-icon name="refresh-outline"></ion-icon> Reintentar
+      </button>
+    </div>
+
+    <!-- sin datos -->
+    <div class="vacio" *ngIf="!cargando && !error && visibles.length === 0">
+      <ion-icon name="book-outline"></ion-icon>
+      <p *ngIf="total === 0">Aún no tienes préstamos registrados.</p>
+      <p *ngIf="total > 0">No hay préstamos en este filtro.</p>
+    </div>
+
+    <!-- lista -->
+    <button
+      type="button"
+      class="tarjeta"
+      *ngFor="let p of visibles; let i = index"
+      [ngClass]="'e-' + p.estado.toLowerCase()"
+      [style.animation-delay]="(i * 60) + 'ms'"
+      (click)="abrirDetalle(p)">
+
+      <span class="barra"></span>
+
+      <div class="t-cab">
+        <span class="t-codigo">Préstamo #{{ p.codp }}</span>
+        <span class="chip" [ngClass]="'c-' + p.estado.toLowerCase()">
+          <ion-icon [name]="icono(p.estado)"></ion-icon>{{ etiqueta(p.estado) }}
+        </span>
+      </div>
+
+      <div class="t-fechas">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span>{{ fechaCorta(p.fini) }} → {{ fechaCorta(p.ffin) }}</span>
+        <span class="tipo">
+          <ion-icon [name]="p.tipopres === 2 ? 'business-outline' : 'home-outline'"></ion-icon>{{ p.tipo }}
+        </span>
+      </div>
+
+      <div class="t-libros">
+        <ion-icon name="book-outline"></ion-icon>
+        <span class="texto">{{ resumenLibros(p) }}</span>
+      </div>
+
+      <div class="t-pie">
+        <span class="venc" *ngIf="p.diasRestantes !== null" [class.rojo]="p.estado === 'VENCIDO'">
+          {{ textoVencimiento(p.diasRestantes) }}
+        </span>
+        <span class="venc gris" *ngIf="p.diasRestantes === null">{{ p.totalLibros }} libro(s)</span>
+        <span class="ver">Ver detalle <ion-icon name="chevron-forward"></ion-icon></span>
+      </div>
+    </button>
+
+    <div class="espacio"></div>
+  </section>
+
+  <!-- ===== detalle: ventana inferior ===== -->
+  <ion-modal
+    class="modal-detalle"
+    [isOpen]="modalAbierto"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    (didDismiss)="cerrarDetalle()">
+    <ng-template>
+      <ion-content class="det">
+
+        <div class="det-cargando" *ngIf="cargandoDetalle">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Cargando detalle…</p>
+        </div>
+
+        <div class="vacio" *ngIf="!cargandoDetalle && errorDetalle">
+          <ion-icon name="alert-circle"></ion-icon>
+          <p>{{ errorDetalle }}</p>
+        </div>
+
+        <ng-container *ngIf="detalle as d">
+
+          <div class="det-hero" [ngClass]="'h-' + d.estado.toLowerCase()">
+            <button class="det-cerrar" type="button" (click)="cerrarDetalle()" aria-label="Cerrar">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+            <ion-icon class="det-icono" [name]="icono(d.estado)"></ion-icon>
+            <h2>{{ etiqueta(d.estado) }}</h2>
+            <p>Préstamo #{{ d.codp }} · {{ d.tipo }}</p>
+            <span class="aviso" *ngIf="d.diasRestantes !== null">{{ textoVencimiento(d.diasRestantes) }}</span>
+          </div>
+
+          <div class="det-cuerpo">
+
+            <div class="datos">
+              <div class="dato">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <small>Fecha del préstamo</small>
+                <b>{{ fechaCorta(d.fecha) }}</b>
+              </div>
+              <div class="dato">
+                <ion-icon name="time-outline"></ion-icon>
+                <small>Desde</small>
+                <b>{{ fechaCorta(d.fini) }}</b>
+              </div>
+              <div class="dato">
+                <ion-icon name="time-outline"></ion-icon>
+                <small>Hasta</small>
+                <b>{{ fechaCorta(d.ffin) }}</b>
+              </div>
+            </div>
+
+            <div class="biblio" *ngIf="d.bibliotecario">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              <div>
+                <small>Prestado por (bibliotecario)</small>
+                <b>{{ d.bibliotecario }}</b>
+              </div>
+            </div>
+
+            <h3 class="sec">Libros ({{ d.totalLibros }})</h3>
+
+            <div class="libro" *ngFor="let l of d.libros" [class.devuelto]="l.devuelto">
+              <div class="libro-icono"><ion-icon name="document-text-outline"></ion-icon></div>
+              <div class="libro-info">
+                <b>{{ l.titulo }}</b>
+                <span class="autor">{{ l.autores || 'Autor no registrado' }}</span>
+                <span class="cod">Inventario N° {{ l.codinv }}</span>
+              </div>
+              <div class="libro-estado">
+                <span class="mini" [ngClass]="l.devuelto ? 'm-ok' : 'm-warn'">
+                  {{ l.devuelto ? 'Devuelto' : 'Prestado' }}
+                </span>
+                <small *ngIf="l.devuelto && l.fechaDevolucion">{{ fechaCorta(l.fechaDevolucion) }}</small>
+              </div>
+            </div>
+
+          </div>
+        </ng-container>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

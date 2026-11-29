@@ -1,0 +1,28 @@
+<div class="visor-panel">
+
+  <div class="visor-barra">
+    <a class="visor-volver" routerLink="/"><i class="bi bi-arrow-left"></i> Volver a la búsqueda</a>
+  </div>
+
+  @if (cargando) {
+    <p class="visor-msg">Cargando...</p>
+  } @else if (noEncontrado || !ejemplar) {
+    <p class="visor-msg">El ejemplar solicitado no existe o ya no está disponible.</p>
+  } @else {
+
+    <h2 class="visor-titulo">{{ ejemplar.titulo }}</h2>
+    <p class="visor-datos">
+      {{ ejemplar.autores || 'Sin autor' }} · {{ ejemplar.editorial }} · {{ ejemplar.fecha || 's/f' }} ·
+      {{ ejemplar.area }} · {{ ejemplar.tipo }}
+    </p>
+
+    @if (esPdf && urlSegura) {
+      <iframe class="visor-frame" [src]="urlSegura" [title]="ejemplar.titulo"></iframe>
+    } @else {
+      <div class="visor-sin-vista">
+        <p>Este formato no se puede mostrar en pantalla.</p>
+      </div>
+    }
+  }
+
+</div>

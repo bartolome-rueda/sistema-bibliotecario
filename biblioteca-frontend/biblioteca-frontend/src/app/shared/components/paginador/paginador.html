@@ -1,0 +1,32 @@
+<nav class="paginador" aria-label="Paginación">
+
+  <button
+    type="button"
+    class="paginador-flecha"
+    aria-label="Página anterior"
+    [disabled]="esPrimera"
+    (click)="irA(pagina - 1)">
+    &laquo;
+  </button>
+
+  @for (p of paginas; track p) {
+    <button
+      type="button"
+      class="paginador-numero"
+      [class.activo]="p === pagina"
+      [attr.aria-current]="p === pagina ? 'page' : null"
+      (click)="irA(p)">
+      {{ p }}
+    </button>
+  }
+
+  <button
+    type="button"
+    class="paginador-flecha"
+    aria-label="Página siguiente"
+    [disabled]="esUltima"
+    (click)="irA(pagina + 1)">
+    &raquo;
+  </button>
+
+</nav>

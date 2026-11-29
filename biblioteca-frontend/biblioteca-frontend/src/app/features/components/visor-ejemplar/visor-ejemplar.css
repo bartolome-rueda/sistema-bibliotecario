@@ -1,0 +1,51 @@
+.visor-panel {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.visor-barra {
+  margin-bottom: 10px;
+}
+
+.visor-volver {
+  font-size: 0.88rem;
+  color: #0b5ed7;
+  text-decoration: none;
+}
+
+.visor-volver:hover {
+  text-decoration: underline;
+}
+
+.visor-titulo {
+  font-size: 1.25rem;
+  margin: 0 0 4px;
+}
+
+.visor-datos {
+  color: #555;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.visor-frame {
+  width: 100%;
+  height: 75vh;
+  min-height: 420px;
+  border: 1px solid #c9ced6;
+  border-radius: 4px;
+  background: #f4f5f7;
+}
+
+.visor-msg {
+  color: #666;
+  padding: 24px 0;
+}
+
+.visor-sin-vista {
+  border: 1px dashed #b8bec8;
+  border-radius: 6px;
+  padding: 28px;
+  text-align: center;
+}

@@ -1,0 +1,224 @@
+
+<div class="gestion-panel">
+
+  <div class="gestion-header">
+    <h2>Gestión Autores :</h2>
+    <button type="button" class="gestion-nuevo-btn" (click)="nuevo()">
+      <i class="bi bi-plus-circle-fill"></i>
+      Nuevo Autor
+    </button>
+  </div>
+
+  <div class="gestion-toolbar">
+
+    <div class="campo">
+      <label>Filtro</label>
+      <input
+        type="text"
+        placeholder="Nombre y apellidos..."
+        [(ngModel)]="filtro"
+        (keyup.enter)="buscar()">
+    </div>
+
+    <div class="gestion-radios">
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'activos'" (change)="cambiarEstadoFiltro('activos')">
+        Activos
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'bajas'" (change)="cambiarEstadoFiltro('bajas')">
+        Bajas
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'todos'" (change)="cambiarEstadoFiltro('todos')">
+        Todos
+      </label>
+    </div>
+
+  </div>
+
+  <div class="gestion-tabla-wrap">
+    <table class="gestion-tabla">
+      <thead>
+        <tr>
+          <th>Apellidos y Nombres</th>
+          <th class="col-icon">Estado</th>
+          <th class="col-icon">M</th>
+          <th class="col-icon">B</th>
+          <th class="col-icon">H</th>
+          <th class="col-icon">V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (autor of autoresPagina; track autor.coda) {
+          <tr>
+            <td>{{ nombreCompleto(autor) }}</td>
+            <td class="col-icon">
+              <i class="bi estado-icon"
+                 [class.bi-hand-thumbs-up-fill]="autor.estado === 1"
+                 [class.bi-hand-thumbs-down-fill]="autor.estado !== 1"
+                 [class.activo]="autor.estado === 1"
+                 [class.baja]="autor.estado !== 1"></i>
+            </td>
+            <td class="col-icon">
+              <button type="button" class="icon-btn editar" title="Modificar" (click)="editar(autor)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </td>
+            <td class="col-icon">
+              @if (autor.estado === 1) {
+                <button type="button" class="icon-btn eliminar" title="Eliminar" (click)="solicitarEliminar(autor)">
+                  <i class="bi bi-x-circle-fill"></i>
+                </button>
+              }
+            </td>
+            <td class="col-icon">
+              @if (autor.estado !== 1) {
+                <button type="button" class="icon-btn habilitar" title="Habilitar" (click)="solicitarHabilitar(autor)">
+                  <i class="bi bi-arrow-repeat"></i>
+                </button>
+              }
+            </td>
+            <td class="col-icon">
+              <button type="button" class="icon-btn imprimir" title="Visualizar / Imprimir" (click)="visualizar(autor)">
+                <i class="bi bi-printer-fill"></i>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="gestion-vacio">No hay autores para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    [pagina]="pagina"
+    [totalPaginas]="totalPaginas"
+    (paginaChange)="irAPagina($event)">
+  </app-paginador>
+
+</div>
+
+@if (mostrarFormulario) {
+  <div class="gestion-overlay">
+    <div class="gestion-modal">
+
+      <div class="gestion-modal-header">
+        {{ modoEdicion ? 'Modificar Datos del Autor ..' : 'Adicionar Nuevo Autor ..' }}
+      </div>
+
+      <div class="gestion-modal-body">
+
+        <div class="gestion-campo">
+          <label>Nombre:</label>
+          <input type="text" [(ngModel)]="form.nombre" name="nombreAutor">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Ap. Paterno:</label>
+          <input type="text" [(ngModel)]="form.ap" name="apAutor">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Ap. Materno:</label>
+          <input type="text" [(ngModel)]="form.am" name="amAutor">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Género:</label>
+          <div class="gestion-campo-radios">
+            <label>
+              <input type="radio" name="generoAutor" [checked]="form.genero === 'M'" (change)="form.genero = 'M'">
+              Masculino
+            </label>
+            <label>
+              <input type="radio" name="generoAutor" [checked]="form.genero === 'F'" (change)="form.genero = 'F'">
+              Femenino
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="gestion-modal-footer">
+        <button type="button" class="btn btn-primary" (click)="solicitarGuardar()">
+          {{ modoEdicion ? 'Modificar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelarFormulario()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarDetalle && autorDetalle) {
+  <div class="gestion-overlay">
+    <div class="gestion-modal ancho">
+      <div class="gestion-modal-header">
+        Datos del Autor
+      </div>
+
+      <div class="gestion-modal-body">
+        <div id="ficha-autor">
+          <div class="ficha-titulo">FICHA DEL AUTOR</div>
+          <h3 class="ficha-nombre">{{ nombreCompleto(autorDetalle) }}</h3>
+          <div class="ficha-grid">
+            <div class="ficha-item">
+              <strong>CÓDIGO DE AUTOR:</strong>
+              <span>{{ autorDetalle.coda }}</span>
+            </div>
+
+            <div class="ficha-item">
+              <strong>NOMBRE:</strong>
+              <span>{{ autorDetalle.nombre }}</span>
+            </div>
+
+            <div class="ficha-item">
+              <strong>APELLIDO PATERNO:</strong>
+              <span>{{ autorDetalle.ap || 'No registrado' }}</span>
+            </div>
+
+            <div class="ficha-item">
+              <strong>APELLIDO MATERNO:</strong>
+              <span>{{ autorDetalle.am || 'No registrado' }}</span>
+            </div>
+
+            <div class="ficha-item">
+              <strong>GÉNERO:</strong>
+              <span>{{ generoTexto(autorDetalle.genero) }}</span>
+            </div>
+
+            <div class="ficha-item">
+              <strong>ESTADO:</strong>
+              <span>{{ autorDetalle.estado === 1 ? 'Activo' : 'Dado de baja' }}</span>
+            </div>
+          </div>
+          <div class="ficha-pie">Impreso el {{ fechaImpresion }}</div>
+        </div>
+      </div>
+
+      <div class="gestion-modal-footer">
+        <button type="button" class="btn btn-primary" (click)="imprimirDetalle()">
+          Imprimir
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cerrarDetalle()">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (mostrarConfirmacion) {
+  <app-dialogo-confirmacion
+    [mensaje]="mensajeConfirmacion"
+    (aceptar)="onConfirmar()"
+    (cancelar)="onCancelarConfirmacion()">
+  </app-dialogo-confirmacion>
+}
+

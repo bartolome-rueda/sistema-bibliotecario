@@ -1,0 +1,61 @@
+<ion-content [fullscreen]="true" class="login">
+
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="contenedor">
+    <div class="marca">
+      <div class="logo-aro">
+        <img src="assets/img/logobiblioteca.jpeg" alt="Biblioteca">
+      </div>
+      <h1>Mi Biblioteca</h1>
+      <p>Consulta tus préstamos de libros</p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Iniciar sesión</h2>
+
+      <ion-input
+        class="campo"
+        fill="outline"
+        label="Login"
+        labelPlacement="floating"
+        placeholder="Ingrese login."
+        autocomplete="username"
+        [(ngModel)]="login"
+        (keyup.enter)="entrar()">
+        <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+
+      <ion-input
+        class="campo"
+        fill="outline"
+        label="Password"
+        labelPlacement="floating"
+        placeholder="Ingrese su password."
+        autocomplete="current-password"
+        [type]="verPassword ? 'text' : 'password'"
+        [(ngModel)]="password"
+        (keyup.enter)="entrar()">
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        <ion-button slot="end" fill="clear" size="small" aria-label="Mostrar u ocultar password"
+                    (click)="verPassword = !verPassword">
+          <ion-icon slot="icon-only" [name]="verPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </ion-button>
+      </ion-input>
+
+      <div class="error" *ngIf="mensaje">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ mensaje }}</span>
+      </div>
+
+      <button class="boton" type="button" [disabled]="cargando" (click)="entrar()">
+        <ion-spinner *ngIf="cargando" name="crescent"></ion-spinner>
+        <span *ngIf="!cargando">Ingresar</span>
+        <span *ngIf="cargando">Ingresando…</span>
+      </button>
+    </div>
+
+    <p class="pie">UAJMS · Taller I · 2026</p>
+  </div>
+</ion-content>

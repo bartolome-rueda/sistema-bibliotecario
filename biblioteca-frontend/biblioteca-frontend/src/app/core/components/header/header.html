@@ -1,0 +1,40 @@
+<div class="header">
+  <div class="header-date">
+    {{ fechaLiteral }}
+  </div>
+  <div class="header-role">
+    <select
+      [(ngModel)]="rolSeleccionado"
+      (ngModelChange)="cambiarRol($event)"
+      [disabled]="roles.length === 0">
+      @if (roles.length === 0) {
+        <option [ngValue]="null">
+          Roles
+        </option>
+      }
+      @for ( rol of roles; track rol.codr) {
+        <option [ngValue]="rol.codr">
+          {{ rol.nombre }}
+        </option>
+      }
+    </select>
+  </div>
+<div class="header-user">
+  <button
+    type="button"
+    class="user-button"
+    (click)="$event.stopPropagation(); alternarUserMenu()"
+    aria-label="Opciones de usuario">
+    <i class="bi bi-person-circle"></i>
+  </button>
+  @if (mostrarUserMenu) {
+    <div
+      class="user-menu-container"
+      (click)="$event.stopPropagation()">
+      <app-user-menu
+        (autenticacionActiva)="cambiarEstadoAutenticacion($event)">
+      </app-user-menu>
+    </div>
+  }
+</div>
+</div>

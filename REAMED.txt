@@ -1,0 +1,20 @@
+# Sistema de Control e Inventario Bibliotecario
+Taller I – UAJMS 2026
+
+Plataforma web (Angular) + API (Spring Boot) + app móvil (Ionic/Android) + PostgreSQL.
+
+## Estructura
+- biblioteca-backend: API REST (Spring Boot, puerto 8081)
+- biblioteca-frontend: aplicación web (Angular)
+- biblioteca-movil: app móvil (Ionic + Capacitor)
+- base-de-datos: script SQL de biblioteca2026
+- apk: instalador Android
+
+## Cómo ejecutar
+1. Crear la BD `biblioteca2026` en PostgreSQL y ejecutar el script de /base-de-datos.
+2. Backend: configurar application.properties y ejecutar `mvn spring-boot:run`.
+3. Frontend: `npm install` y `ng serve`.
+4. Móvil: instalar la APK de /apk o `npm install` y `ionic serve`.
+
+## Autor
+Bartolome Nelvin Rueda Lara 

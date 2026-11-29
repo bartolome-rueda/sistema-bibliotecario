@@ -1,0 +1,129 @@
+<div class="gestion-panel">
+  <div class="gestion-header">
+    <h2>{{ titulo() }}:</h2>
+  </div>
+
+  <div class="asignacion-grid">
+    <section class="asignacion-col">
+      <div class="gestion-detalle-titulo">:: {{ tituloPadres() }} ::</div>
+      <div class="gestion-toolbar">
+        <div class="campo">
+          <label>Filtro</label>
+          <input type="text" placeholder="Buscar y pulse Enter..." [(ngModel)]="filtroPadres" (keyup.enter)="cargarPadres()">
+        </div>
+      </div>
+
+      <div class="gestion-tabla-wrap">
+        <table class="gestion-tabla">
+          <thead>
+            <tr>
+              <th class="col-icon">#</th>
+              <th>{{ tituloPadres() }}</th>
+              @if (detallePadres()) {
+                <th>{{ detallePadres() }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of padresPagina; track p.id) {
+              <tr (click)="seleccionarPadre(p)" style="cursor:pointer">
+                <td class="col-icon">
+                  <input type="radio" name="padreSeleccionado" [checked]="padreSeleccionado?.id === p.id">
+                </td>
+                <td>{{ p.nombre }}</td>
+                @if (detallePadres()) {
+                  <td>{{ p.detalle }}</td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="detallePadres() ? 3 : 2" class="gestion-vacio">No hay elementos para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-paginador
+        [pagina]="paginaPadres"
+        [totalPaginas]="totalPaginasPadres"
+        (paginaChange)="irAPaginaPadres($event)">
+      </app-paginador>
+
+    </section>
+
+    <section class="asignacion-col">
+      <div class="gestion-detalle-titulo">
+        :: {{ tituloHijos() }}
+        @if (padreSeleccionado) {
+          de «{{ padreSeleccionado.nombre }}»
+        }
+        ::
+      </div>
+
+      <div class="gestion-toolbar">
+
+        <div class="campo">
+          <label>Filtro</label>
+          <input type="text" placeholder="Buscar y pulse Enter..." [(ngModel)]="filtroHijos" (keyup.enter)="cargarHijos(false)">
+        </div>
+
+        <div class="gestion-radios">
+          <label>
+            <input type="radio" name="modoAsignacion" [checked]="modo === 'si'" (change)="cambiarModo('si')">
+            SI asignados
+          </label>
+          <label>
+            <input type="radio" name="modoAsignacion" [checked]="modo === 'no'" (change)="cambiarModo('no')">
+            NO asignados
+          </label>
+          <label>
+            <input type="radio" name="modoAsignacion" [checked]="modo === 'todos'" (change)="cambiarModo('todos')">
+            Todos
+          </label>
+        </div>
+
+      </div>
+
+      <div class="gestion-tabla-wrap">
+        <table class="gestion-tabla">
+          <thead>
+            <tr>
+              <th class="col-icon">&#10003;</th>
+              <th>{{ tituloHijos() }}</th>
+              @if (detalleHijos()) {
+                <th>{{ detalleHijos() }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of hijosPagina; track h.id) {
+              <tr>
+                <td class="col-icon">
+                  <input type="checkbox" [checked]="h.asignado" (change)="alternar(h, $event)">
+                </td>
+                <td>{{ h.nombre }}</td>
+                @if (detalleHijos()) {
+                  <td>{{ h.detalle }}</td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="detalleHijos() ? 3 : 2" class="gestion-vacio">
+                  {{ padreSeleccionado ? 'No hay elementos para mostrar.' : 'Seleccione un elemento de la lista de la izquierda.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-paginador
+        [pagina]="paginaHijos"
+        [totalPaginas]="totalPaginasHijos"
+        (paginaChange)="irAPaginaHijos($event)">
+      </app-paginador>
+    </section>
+
+  </div>
+</div>

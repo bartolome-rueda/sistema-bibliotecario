@@ -1,0 +1,142 @@
+<div class="portada">
+  <section class="portada-hero">
+
+    <div class="hero-texto">
+      <span class="hero-etiqueta">
+        <i class="bi bi-train-front"></i> Biblioteca digital · UAJMS
+      </span>
+
+      <h1>
+        Tu próxima parada<br>
+        es el <span class="resaltado">conocimiento</span>
+      </h1>
+
+      <p class="hero-sub">
+        Bienvenido a <strong>La Estación del Saber</strong>. Busca, explora y lee
+        libros, revistas y documentos digitales desde cualquier lugar, cuando quieras.
+      </p>
+
+      <form class="hero-buscador" (ngSubmit)="buscar(seccionBusqueda)">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          name="titulo"
+          [(ngModel)]="titulo"
+          placeholder="¿Qué quieres leer hoy? Escribe un título..."
+          aria-label="Buscar ejemplares por título">
+        <button type="submit">Buscar</button>
+      </form>
+
+      <div class="hero-acciones">
+        <button type="button" class="btn-portada btn-portada-primario" (click)="irA(seccionBusqueda)">
+          <i class="bi bi-collection"></i> Ver ejemplares digitales
+        </button>
+        <button type="button" class="btn-portada btn-portada-suave" (click)="nosotros.scrollIntoView({ behavior: 'smooth' })">
+          Conoce la biblioteca <i class="bi bi-arrow-down"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-sol"></div>
+      <div class="hero-logo">
+        <img src="/img/logobiblioteca.jpeg" alt="">
+      </div>
+      <span class="chip chip-1"><i class="bi bi-book"></i> Libros</span>
+      <span class="chip chip-2"><i class="bi bi-journal-text"></i> Revistas</span>
+      <span class="chip chip-3"><i class="bi bi-file-earmark-pdf"></i> Documentos</span>
+    </div>
+
+  </section>
+
+  <section class="portada-busqueda" #seccionBusqueda>
+    <h2 class="seccion-titulo">Busca tu próximo ejemplar</h2>
+    <p class="seccion-sub">Consulta el catálogo digital: no necesitas conectarte.</p>
+    <app-busqueda-publica></app-busqueda-publica>
+  </section>
+
+  <section class="portada-seccion">
+    <h2 class="seccion-titulo">Todo lo que ofrece nuestra biblioteca</h2>
+    <p class="seccion-sub">Un sistema web pensado para lectores y para quienes administran la biblioteca.</p>
+
+    <div class="rejilla-4">
+      @for (c of caracteristicas; track c.titulo) {
+        <article class="tarjeta">
+          <div class="tarjeta-icono"><i class="bi" [class]="c.icono"></i></div>
+          <h3>{{ c.titulo }}</h3>
+          <p>{{ c.texto }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="portada-seccion portada-pasos">
+    <h2 class="seccion-titulo">Encuentra tu lectura en 3 pasos</h2>
+    <div class="pasos">
+      @for (p of pasos; track p.numero) {
+        <div class="paso">
+          <span class="paso-numero">{{ p.numero }}</span>
+          <h3>{{ p.titulo }}</h3>
+          <p>{{ p.texto }}</p>
+        </div>
+      }
+    </div>
+
+    <button type="button" class="btn-portada btn-portada-primario" (click)="irA(seccionBusqueda)">
+      Empezar a buscar <i class="bi bi-arrow-right"></i>
+    </button>
+  </section>
+
+  <section class="portada-seccion" #nosotros>
+    <h2 class="seccion-titulo">Quiénes somos</h2>
+    <p class="seccion-sub">
+      La Estación del Saber es el sistema de control e inventario bibliotecario de la
+      UAJMS: un punto de encuentro entre las personas y el conocimiento.
+    </p>
+
+    <div class="rejilla-3">
+      <article class="tarjeta tarjeta-valor">
+        <div class="tarjeta-icono"><i class="bi bi-bullseye"></i></div>
+        <h3>Misión</h3>
+        <p>
+          Facilitar el acceso a la información y gestionar de forma ordenada los
+          materiales de la biblioteca, ofreciendo un servicio rápido, confiable y
+          amigable para toda la comunidad.
+        </p>
+      </article>
+
+      <article class="tarjeta tarjeta-valor">
+        <div class="tarjeta-icono"><i class="bi bi-eye"></i></div>
+        <h3>Visión</h3>
+        <p>
+          Ser una biblioteca moderna y accesible desde cualquier lugar, que impulse
+          el hábito de la lectura y el aprendizaje continuo.
+        </p>
+      </article>
+
+      <article class="tarjeta tarjeta-valor">
+        <div class="tarjeta-icono"><i class="bi bi-heart"></i></div>
+        <h3>Nuestros valores</h3>
+        <p>
+          Acceso abierto al saber, orden en la información, respeto por cada lector
+          y compromiso con la calidad del servicio.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="portada-cierre">
+    <div>
+      <h2>¿Eres parte del personal de la biblioteca?</h2>
+      <p>Usa el icono de usuario, arriba a la derecha, para conectarte y acceder a tus opciones.</p>
+    </div>
+    <button type="button" class="btn-portada btn-portada-claro" (click)="irA(seccionBusqueda)">
+      <i class="bi bi-search"></i> Explorar sin conectarse
+    </button>
+  </section>
+
+  <footer class="portada-pie">
+    UAJMS · Proyecto de Taller I · 2026 — Sistema de Control e Inventario Bibliotecario
+  </footer>
+
+</div>

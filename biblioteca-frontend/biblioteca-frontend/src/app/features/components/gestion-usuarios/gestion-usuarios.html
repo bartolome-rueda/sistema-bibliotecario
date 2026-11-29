@@ -1,0 +1,506 @@
+<div class="gestion-panel">
+
+  <div class="gestion-header">
+    <h2>Gestión Usuarios :</h2>
+    <button type="button" class="gestion-nuevo-btn" (click)="nuevo()">
+      <i class="bi bi-plus-circle-fill"></i>
+      Nuevo Personal
+    </button>
+  </div>
+
+
+  <div class="gestion-toolbar">
+
+    <div class="campo">
+      <label>Filtro</label>
+      <input
+        type="text"
+        placeholder="Nombre y apellidos..."
+        [(ngModel)]="filtro"
+        (keyup.enter)="buscar()">
+    </div>
+
+    <div class="campo">
+      <label>Tipo Personal</label>
+      <select [(ngModel)]="tipoPersonalFiltro" (change)="cambiarTipoPersonalFiltro()">
+        <option value="">Todos</option>
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+      </select>
+    </div>
+
+    <div class="gestion-radios">
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'activos'" (change)="cambiarEstadoFiltro('activos')">
+        Activos
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'bajas'" (change)="cambiarEstadoFiltro('bajas')">
+        Bajas
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'todos'" (change)="cambiarEstadoFiltro('todos')">
+        Todos
+      </label>
+    </div>
+
+  </div>
+
+  <div class="gestion-tabla-wrap">
+    <table class="gestion-tabla">
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Apellidos y Nombres</th>
+          <th class="col-icon">Estado</th>
+          <th class="col-icon">M</th>
+          <th class="col-icon">B</th>
+          <th class="col-icon">H</th>
+          <th class="col-icon">V</th>
+          <th class="col-icon">K</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (persona of usuarios; track persona.codper) {
+          <tr>
+            <td>
+              <img class="gestion-foto" [src]="urlFoto(persona)" alt="Foto">
+            </td>
+            <td>{{ nombreCompleto(persona) }}</td>
+            <td class="col-icon">
+              <i class="bi estado-icon"
+                 [class.bi-hand-thumbs-up-fill]="persona.estado === 1"
+                 [class.bi-hand-thumbs-down-fill]="persona.estado !== 1"
+                 [class.activo]="persona.estado === 1"
+                 [class.baja]="persona.estado !== 1"></i>
+            </td>
+            <td class="col-icon">
+              <button type="button" class="icon-btn editar" title="Modificar" (click)="editar(persona)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </td>
+            <td class="col-icon">
+              @if (persona.estado === 1) {
+                <button type="button" class="icon-btn eliminar" title="Eliminar" (click)="solicitarEliminar(persona)">
+                  <i class="bi bi-x-circle-fill"></i>
+                </button>
+              }
+            </td>
+            <td class="col-icon">
+              @if (persona.estado !== 1) {
+                <button type="button" class="icon-btn habilitar" title="Habilitar" (click)="solicitarHabilitar(persona)">
+                  <i class="bi bi-arrow-repeat"></i>
+                </button>
+              }
+            </td>
+            <td class="col-icon">
+              <button type="button" class="icon-btn imprimir" title="Visualizar / Imprimir" (click)="visualizar(persona)">
+                <i class="bi bi-printer-fill"></i>
+              </button>
+            </td>
+            <td class="col-icon">
+              @if (persona.tieneAcceso) {
+                <button type="button" class="icon-btn acceso-si" title="Modificar clave de acceso" (click)="modificarAcceso(persona)">
+                  <i class="bi bi-lock-fill"></i>
+                </button>
+              } @else {
+                <button type="button" class="icon-btn acceso-no" title="Asignar datos de acceso" (click)="asignarAcceso(persona)">
+                  <i class="bi bi-unlock-fill"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="gestion-vacio">No hay personas para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    [pagina]="pagina"
+    [totalPaginas]="totalPaginas"
+    (paginaChange)="irAPagina($event)">
+  </app-paginador>
+
+</div>
+
+@if (mostrarFormulario) {
+  <div class="gestion-overlay">
+    <div class="gestion-modal ancho">
+
+      <div class="gestion-modal-header">
+        {{ modoEdicion ? 'Modificar Datos de la Persona..' : 'Adicionar Nueva Persona..' }}
+      </div>
+
+      <div class="gestion-modal-body">
+
+        <div class="gestion-campo">
+          <label>Cédula:</label>
+          <input type="text" [(ngModel)]="form.ci" name="ciPersona">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Nombre:</label>
+          <input type="text" [(ngModel)]="form.nombre" name="nombrePersona">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Ap. Paterno:</label>
+          <input type="text" [(ngModel)]="form.ap" name="apPersona">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Ap. Materno:</label>
+          <input type="text" [(ngModel)]="form.am" name="amPersona">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Género:</label>
+          <div class="gestion-campo-radios">
+            <label>
+              <input type="radio" name="generoPersona" [checked]="form.genero === 'M'" (change)="form.genero = 'M'">
+              Masculino
+            </label>
+            <label>
+              <input type="radio" name="generoPersona" [checked]="form.genero === 'F'" (change)="form.genero = 'F'">
+              Femenino
+            </label>
+          </div>
+        </div>
+
+        <div class="gestion-campo">
+          <label>Tipo Personal:</label>
+          <select [(ngModel)]="form.tipoper" name="tipoPersonaForm">
+            <option value="">Seleccionar Tipo Personal...</option>
+            <option value="A">Administrativo</option>
+            <option value="P">Público</option>
+          </select>
+        </div>
+
+        <div class="gestion-campo">
+          <label>Foto:</label>
+          <div class="gestion-campo-browse">
+            <input
+              type="text"
+              [value]="archivoFotoSeleccionado?.name || form.foto || ''"
+              readonly
+              placeholder="Sin foto (se usará una por defecto)">
+            <input
+              #selectorFotoPersona
+              type="file"
+              accept="image/*"
+              hidden
+              (change)="seleccionarFotoPersona($event)">
+            <button
+              type="button"
+              class="gestion-btn-browse"
+              (click)="selectorFotoPersona.click()">
+              Browse
+            </button>
+          </div>
+        </div>
+
+        <div class="gestion-campo">
+          <label>Número Telefónico</label>
+          @for (telefono of form.telefonos; track $index) {
+            <div class="gestion-fila-dinamica">
+              <input type="text" [(ngModel)]="form.telefonos![$index]" [name]="'telefono' + $index">
+              <button type="button" class="gestion-btn-quitar" (click)="quitarTelefono($index)" title="Quitar">
+                <i class="bi bi-x-circle-fill"></i>
+              </button>
+            </div>
+          }
+          <button type="button" class="gestion-btn-agregar" (click)="agregarTelefono()" title="Agregar teléfono">
+            <i class="bi bi-plus-circle-fill"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <div class="gestion-modal-footer">
+        <button type="button" class="btn btn-primary" (click)="solicitarGuardar()">
+          {{ modoEdicion ? 'Modificar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelarFormulario()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarAcceso) {
+  <div class="gestion-overlay">
+    <div class="gestion-modal">
+
+      <div class="gestion-modal-header">
+        {{ modoAccesoEdicion ? 'Modificar Datos de Acceso..' : 'Modificar Datos de Acceso..' }}
+      </div>
+
+      <div class="gestion-modal-body">
+
+        <div class="gestion-campo">
+          <label>[DATOS DE LA PERSONA..]</label>
+          <input type="text" [value]="accesoPersona ? nombreCompleto(accesoPersona) : ''" readonly>
+        </div>
+
+        <div class="gestion-campo">
+          <label>Nombre del Usuario:</label>
+          <input type="text" [(ngModel)]="accesoLogin" name="accesoLoginInput" [readOnly]="modoAccesoEdicion">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Password:</label>
+          <input type="password" [(ngModel)]="accesoPassword" name="accesoPasswordInput">
+        </div>
+
+        <div class="gestion-campo">
+          <label>Repetir Password:</label>
+          <input type="password" [(ngModel)]="accesoRepetirPassword" name="accesoRepetirPasswordInput">
+        </div>
+
+      </div>
+
+      <div class="gestion-modal-footer">
+        <button type="button" class="btn btn-primary" (click)="solicitarGuardarAcceso()">
+          {{ modoAccesoEdicion ? 'Modificar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelarAcceso()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarConfirmacion) {
+  <app-dialogo-confirmacion
+    [mensaje]="mensajeConfirmacion"
+    (aceptar)="onConfirmar()"
+    (cancelar)="onCancelarConfirmacion()">
+  </app-dialogo-confirmacion>
+}
+
+@if (mostrarDetalle) {
+
+  <div class="detalle-overlay">
+    <div class="hoja-vida">
+      <div class="hoja-vida-encabezado">
+        <h2>HOJA DE VIDA</h2>
+      </div>
+
+      @if (cargandoDetalle) {
+
+        <div class="detalle-cargando">
+          Cargando información...
+        </div>
+
+      } @else if (personaDetalle) {
+
+        <div class="hoja-cabecera">
+
+          <div class="foto-hoja">
+
+            <img
+              [src]="urlFoto(personaDetalle)"
+              alt="Foto de perfil">
+
+          </div>
+
+          <div class="nombre-hoja">
+
+            <h3>
+              {{ nombreCompleto(personaDetalle) }}
+            </h3>
+
+            <span>
+              {{ personaDetalle.tipoper === 'A'
+                  ? 'Administrativo'
+                  : personaDetalle.tipoper === 'P'
+                    ? 'Personal'
+                    : 'No registrado' }}
+            </span>
+
+          </div>
+
+        </div>
+
+        <section class="seccion-hoja">
+
+          <div class="titulo-seccion">
+            DATOS PERSONALES
+          </div>
+
+          <div class="datos-grid">
+
+            <div class="dato-item">
+
+              <strong>NOMBRES Y APELLIDOS:</strong>
+
+              <span>
+                {{ nombreCompleto(personaDetalle) }}
+              </span>
+
+            </div>
+
+            <div class="dato-item">
+
+              <strong>CÉDULA DE IDENTIDAD:</strong>
+
+              <span>
+                {{ personaDetalle.ci ?? 'No registrado' }}
+              </span>
+
+            </div>
+
+            <div class="dato-item">
+
+              <strong>GÉNERO:</strong>
+
+              <span>
+                {{ personaDetalle.genero === 'M'
+                    ? 'Masculino'
+                    : personaDetalle.genero === 'F'
+                      ? 'Femenino'
+                      : 'No registrado' }}
+              </span>
+
+            </div>
+
+            <div class="dato-item">
+
+              <strong>TIPO DE PERSONAL:</strong>
+
+              <span>
+                {{ personaDetalle.tipoper === 'A'
+                    ? 'Administrativo'
+                    : personaDetalle.tipoper === 'P'
+                      ? 'Personal'
+                      : 'No registrado' }}
+              </span>
+
+            </div>
+
+            <div class="dato-item">
+
+              <strong>ESTADO:</strong>
+
+              <span>
+                {{ personaDetalle.estado === 1
+                    ? 'Activo'
+                    : 'Dado de baja' }}
+              </span>
+
+            </div>
+
+            <div class="dato-item">
+
+              <strong>CÓDIGO DE PERSONA:</strong>
+
+              <span>
+                {{ personaDetalle.codper }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="seccion-hoja">
+
+          <div class="titulo-seccion">
+            DATOS DE CONTACTO
+          </div>
+
+          <div class="dato-item">
+
+            <strong>TELÉFONOS:</strong>
+
+            <span>
+
+              @if (personaDetalle.telefonos.length > 0) {
+
+                {{ personaDetalle.telefonos.join(' / ') }}
+
+              } @else {
+
+                No registrado
+
+              }
+
+            </span>
+
+          </div>
+
+        </section>
+
+        <section class="seccion-hoja">
+
+          <div class="titulo-seccion">
+            DATOS DE ACCESO AL SISTEMA
+          </div>
+
+          @if (personaDetalle.tieneAcceso) {
+
+            <div class="datos-grid">
+
+              <div class="dato-item">
+
+                <strong>USUARIO:</strong>
+
+                <span>
+                  {{ personaDetalle.login }}
+                </span>
+
+              </div>
+
+              <div class="dato-item">
+
+                <strong>ESTADO DEL ACCESO:</strong>
+
+                <span>
+                  {{ personaDetalle.estadoUsuario === 1
+                      ? 'Activo'
+                      : 'Inactivo' }}
+                </span>
+
+              </div>
+
+            </div>
+
+          } @else {
+
+            <div class="sin-acceso">
+              Esta persona no tiene datos de acceso asignados.
+            </div>
+
+          }
+
+        </section>
+        <div class="acciones-detalle no-print">
+          <button
+            type="button"
+            class="btn-imprimir"
+            (click)="imprimirDetalle()">
+            🖨️ Imprimir
+          </button>
+
+          <button
+            type="button"
+            class="btn-cerrar"
+            (click)="cerrarDetalle()">
+            Cerrar
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+
+}

@@ -1,0 +1,141 @@
+<div class="gestion-panel">
+
+  <div class="gestion-header">
+    <h2>Gestión Tipos :</h2>
+    <button type="button" class="gestion-nuevo-btn" (click)="nueva()">
+      <i class="bi bi-plus-circle-fill"></i>
+      Nuevo Tipo
+    </button>
+  </div>
+
+  <div class="gestion-toolbar">
+
+    <div class="campo">
+      <label>Filtro</label>
+      <input
+        type="text"
+        placeholder="Nombre del Tipo..."
+        [(ngModel)]="filtro"
+        (keyup.enter)="buscar()">
+    </div>
+
+    <div class="gestion-radios">
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'activos'" (change)="cambiarEstadoFiltro('activos')">
+        Activos
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'bajas'" (change)="cambiarEstadoFiltro('bajas')">
+        Bajas
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'todos'" (change)="cambiarEstadoFiltro('todos')">
+        Todos
+      </label>
+    </div>
+
+  </div>
+
+  <div class="gestion-tabla-wrap">
+    <table class="gestion-tabla">
+      <thead>
+        <tr>
+          <th>Nombre del Tipo</th>
+          <th class="col-icon">Estado</th>
+          <th class="col-icon">M</th>
+          <th class="col-icon">B</th>
+          <th class="col-icon">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tipo of tiposPagina; track tipo.codtipo) {
+          <tr>
+            <td>{{ tipo.nombre }}</td>
+            <td class="col-icon">
+              <i class="bi" [class.bi-hand-thumbs-up-fill]="tipo.estado === 1"
+                 [class.bi-hand-thumbs-down-fill]="tipo.estado !== 1"
+                 [class.estado-icon]="true"
+                 [class.activo]="tipo.estado === 1"
+                 [class.baja]="tipo.estado !== 1"></i>
+            </td>
+            <td class="col-icon">
+              <button type="button" class="icon-btn editar" title="Modificar" (click)="editar(tipo)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </td>
+            <td class="col-icon">
+              @if (tipo.estado === 1) {
+                <button type="button" class="icon-btn eliminar" title="Eliminar" (click)="solicitarEliminar(tipo)">
+                  <i class="bi bi-x-circle-fill"></i>
+                </button>
+              }
+            </td>
+            <td class="col-icon">
+              @if (tipo.estado !== 1) {
+                <button type="button" class="icon-btn habilitar" title="Habilitar" (click)="solicitarHabilitar(tipo)">
+                  <i class="bi bi-arrow-repeat"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="gestion-vacio">No hay tipos para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    [pagina]="pagina"
+    [totalPaginas]="totalPaginas"
+    (paginaChange)="irAPagina($event)">
+  </app-paginador>
+
+</div>
+
+@if (mostrarFormulario) {
+  <div class="gestion-overlay">
+    <div class="gestion-modal">
+
+      <div class="gestion-modal-header">
+        {{ modoEdicion ? 'Modificar Datos del Tipo..' : 'Adicionar Tipos ..' }}
+      </div>
+
+      <div class="gestion-modal-body">
+        <div class="gestion-campo">
+          <label>Nombre del Tipo:</label>
+          <input type="text" [(ngModel)]="form.nombre" name="nombreTipo">
+        </div>
+
+        <div class="gestion-campo">
+          <label class="gestion-check-label">
+            <input type="checkbox"
+                   [checked]="form.sw === 1"
+                   (change)="form.sw = form.sw === 1 ? 0 : 1">
+            Con Documento
+          </label>
+        </div>
+      </div>
+
+      <div class="gestion-modal-footer">
+        <button type="button" class="btn btn-primary" (click)="solicitarGuardar()">
+          {{ modoEdicion ? 'Modificar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelarFormulario()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarConfirmacion) {
+  <app-dialogo-confirmacion
+    [mensaje]="mensajeConfirmacion"
+    (aceptar)="onConfirmar()"
+    (cancelar)="onCancelarConfirmacion()">
+  </app-dialogo-confirmacion>
+}

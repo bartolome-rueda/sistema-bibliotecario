@@ -1,0 +1,25 @@
+<div class="sidebar">
+
+  <div class="sidebar-logo">
+    <a routerLink="/" title="Ir a la portada" aria-label="Ir a la portada">
+      <img
+        src="/img/logobiblioteca.jpeg"
+        alt="Biblioteca">
+    </a>
+  </div>
+
+  <div
+    class="sidebar-menu"
+    (click)="alternarMenu()"
+    role="button"
+    aria-label="Menú principal"
+    title="Menú principal">
+    <div class="sidebar-menu-title">
+      <i class="bi bi-list"></i>
+    </div>
+  </div>
+
+  @if (mostrarMenu) {
+    <app-menu-principal></app-menu-principal>
+  }
+</div>

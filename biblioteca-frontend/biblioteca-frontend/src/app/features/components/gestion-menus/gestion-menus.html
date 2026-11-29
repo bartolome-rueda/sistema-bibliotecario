@@ -1,0 +1,137 @@
+<div class="gestion-panel">
+
+  <div class="gestion-header">
+    <h2>Gestión Menús:</h2>
+  </div>
+
+  <div class="gestion-toolbar">
+    <div class="campo">
+      <label>Filtro</label>
+      <input type="text" placeholder="Nombre del menu..." [(ngModel)]="filtro" (keyup.enter)="cargar()">
+    </div>
+
+    <div class="gestion-radios">
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'activos'" (change)="cambiarEstadoFiltro('activos')">
+        Activos
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'bajas'" (change)="cambiarEstadoFiltro('bajas')">
+        Bajas
+      </label>
+      <label>
+        <input type="radio" name="estadoFiltro" [checked]="estadoFiltro === 'todos'" (change)="cambiarEstadoFiltro('todos')">
+        Todos
+      </label>
+    </div>
+
+    <button type="button" class="gestion-nuevo-btn" style="margin-left:auto" (click)="nuevoMenu()">
+      <i class="bi bi-plus-circle-fill"></i>
+      Nuevo Menú
+    </button>
+
+  </div>
+
+  <div class="gestion-tabla-wrap">
+    <table class="gestion-tabla">
+      <thead>
+        <tr>
+          <th>Menú</th>
+          <th class="col-icon">Estado</th>
+          <th class="col-icon">M</th>
+          <th class="col-icon">B</th>
+          <th class="col-icon">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (menu of menusPagina; track menu.codm) {
+          <tr>
+            <td>{{ menu.nombre }}</td>
+            <td class="col-icon">
+              <i class="bi estado-icon"
+                 [class.bi-hand-thumbs-up-fill]="menu.estado === 1"
+                 [class.bi-hand-thumbs-down-fill]="menu.estado !== 1"
+                 [class.activo]="menu.estado === 1"
+                 [class.baja]="menu.estado !== 1"></i>
+            </td>
+            <td class="col-icon">
+              <button type="button" class="icon-btn editar" title="Modificar" (click)="editarMenu(menu)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </td>
+            <td class="col-icon">
+              @if (menu.estado === 1) {
+                <button type="button" class="icon-btn eliminar" title="Eliminar" (click)="solicitarEliminar(menu)">
+                  <i class="bi bi-x-circle-fill"></i>
+                </button>
+              }
+            </td>
+            <td class="col-icon">
+              @if (menu.estado !== 1) {
+                <button type="button" class="icon-btn habilitar" title="Habilitar" (click)="solicitarHabilitar(menu)">
+                  <i class="bi bi-arrow-repeat"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="gestion-vacio">No hay menús para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    [pagina]="pagina"
+    [totalPaginas]="totalPaginas"
+    (paginaChange)="irAPagina($event)">
+  </app-paginador>
+
+</div>
+
+@if (mostrarFormulario) {
+  <div class="gestion-overlay">
+    <div class="gestion-modal">
+
+      <div class="gestion-modal-header">
+        {{ modoEdicion ? 'Modificar Datos del Menú ..' : 'Adicionar Nuevo Menú ..' }}
+      </div>
+
+      <div class="gestion-modal-body">
+
+        @if (modoEdicion) {
+          <div class="gestion-campo">
+            <label>Dato Anterior:</label>
+            <input type="text" [value]="nombreAnterior" readonly>
+          </div>
+        }
+
+        <div class="gestion-campo">
+          <label>{{ modoEdicion ? 'Nombre Nuevo:' : 'Nombre del Menú:' }}</label>
+          <input type="text" maxlength="40" [(ngModel)]="nombreForm" name="nombreMenu" (keyup.enter)="solicitarGuardar()">
+        </div>
+
+      </div>
+
+      <div class="gestion-modal-footer">
+        <button type="button" class="btn btn-primary" (click)="solicitarGuardar()">
+          {{ modoEdicion ? 'Modificar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelarFormulario()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (mostrarConfirmacion) {
+  <app-dialogo-confirmacion
+    [mensaje]="mensajeConfirmacion"
+    (aceptar)="onConfirmar()"
+    (cancelar)="onCancelarConfirmacion()">
+  </app-dialogo-confirmacion>
+}

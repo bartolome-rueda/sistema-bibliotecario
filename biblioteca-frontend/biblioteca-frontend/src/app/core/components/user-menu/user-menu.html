@@ -1,0 +1,67 @@
+<div class="user-menu">
+
+  <div class="user-menu-photo">
+    <img
+  [src]="fotoUsuario()"
+  alt="Foto del usuario">
+
+    <button
+      type="button"
+      class="change-photo"
+      (click)="modificarFoto()">
+      Cambiar foto
+    </button>
+  </div>
+
+  <div class="user-menu-info">
+    <div class="user-menu-name">
+      {{ usuarioActual }}
+    </div>
+
+    <div class="user-menu-separator"></div>
+    <div class="user-menu-action">
+
+      @if (estaConectado) {
+        <button
+          type="button"
+          class="connect-button"
+          (click)="desconectar()">
+          Desconectarse
+        </button>
+
+      } @else {
+
+        <button
+          type="button"
+          class="connect-button"
+          (click)="abrirAutentificacion()">
+          Conectarse
+        </button>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>
+
+@if (mostrarAutentificacion) {
+
+  <div class="autenticacion-overlay">
+
+    <app-autenticacion
+      (cancelarAutentificacion)="cerrarAutentificacion()">
+    </app-autenticacion>
+
+  </div>
+
+}
+@if (mostrarModificarFoto) {
+  <div class="modificar-foto-overlay">
+    <app-modificar-foto
+  (cancelar)="cerrarModificarFoto()"
+  (fotoModificada)="actualizarFoto($event)">
+</app-modificar-foto>
+  </div>
+}
