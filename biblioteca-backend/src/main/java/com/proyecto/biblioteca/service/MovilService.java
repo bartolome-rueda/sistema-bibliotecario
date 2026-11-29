@@ -13,18 +13,6 @@ import com.proyecto.biblioteca.dto.MovilDto.PrestamoDetalle;
 import com.proyecto.biblioteca.dto.MovilDto.PrestamoResumen;
 import com.proyecto.biblioteca.dto.MovilDto.Perfil;
 
-/**
- * Modulo movil: prestamos del usuario conectado.
- *
- * Relacion usada:  USUARIOS(LOGIN) -> PERSONAS(CODPER) -> DATOS(CI) -> MPRESTAMO(CI).
- * El usuario SIEMPRE sale del token (nunca de un parametro), asi nadie ve prestamos ajenos.
- *
- * Estado mostrado (se calcula aqui, no se guarda en la BD):
- *   ANULADO   : MPRESTAMO.ESTADO = 0
- *   VENCIDO   : tiene libros con DPRESTAMO.ESTADO = 1 (sin devolver) y MPRESTAMO.FFIN < hoy
- *   PENDIENTE : tiene libros con DPRESTAMO.ESTADO = 1 y FFIN >= hoy
- *   ENTREGADO : todos sus libros tienen DPRESTAMO.ESTADO = 0 (devueltos)
- */
 @Service
 public class MovilService {
 
@@ -33,7 +21,6 @@ public class MovilService {
     public MovilService(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
-    // --------------------------------------------------------------- perfil
 
     private static final String SQL_PERFIL = """
             SELECT TRIM(CONCAT_WS(' ', p.NOMBRE, p.AP, p.AM)) AS NOMBRE, p.FOTO
@@ -42,7 +29,6 @@ public class MovilService {
              WHERE u.LOGIN = ?
             """;
 
-    /** Nombre completo y foto del usuario conectado (el usuario sale del token). null si no existe. */
     public Perfil perfil(String login) {
         List<Perfil> r = jdbc.query(SQL_PERFIL,
                 (rs, n) -> new Perfil(rs.getString("NOMBRE"), rs.getString("FOTO")),
@@ -50,7 +36,6 @@ public class MovilService {
         return r.isEmpty() ? null : r.get(0);
     }
 
-    // ---------------------------------------------------------------- lista
 
     private static final String SQL_LISTA = """
             SELECT m.CODP, m.FECHA, m.FINI, m.FFIN, m.TIPOPRES, m.ESTADO,
@@ -92,7 +77,6 @@ public class MovilService {
         }, login);
     }
 
-    // -------------------------------------------------------------- detalle
 
     private static final String SQL_CABECERA = """
             SELECT m.CODP, m.FECHA, m.FINI, m.FFIN, m.TIPOPRES, m.ESTADO,
@@ -122,7 +106,6 @@ public class MovilService {
              ORDER BY t.TITULO
             """;
 
-    /** @return el detalle, o null si el prestamo no existe o no es del usuario conectado. */
     public PrestamoDetalle detalle(String login, Integer codp) {
         LocalDate hoy = LocalDate.now();
 
@@ -167,7 +150,6 @@ public class MovilService {
                 libros);
     }
 
-    // ------------------------------------------------------------ utilidades
 
     static String calcularEstado(int estadoBd, int pendientes, LocalDate ffin, LocalDate hoy) {
         if (estadoBd == 0) {

@@ -16,11 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.proyecto.biblioteca.model.Tipo;
 import com.proyecto.biblioteca.service.TiposService;
 
-/**
- * B-8. GESTION DE TIPOS
- * B-8.1. ADICIONAR TIPOS
- * B-8.2. MODIFICAR DATOS DE TIPOS DE TEXTO
- */
 @RestController
 @RequestMapping("/tipos")
 public class TiposController {

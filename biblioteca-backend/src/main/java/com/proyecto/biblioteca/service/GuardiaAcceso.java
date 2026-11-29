@@ -5,13 +5,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-/**
- * Candado contra el "auto-bloqueo": evita que el usuario conectado, con una sola acción,
- * se quite a sí mismo la capacidad de administrar roles y quede sin forma de recuperarla.
- *
- * El proceso protegido es "Asignar Roles a Usuario" (B-19): quien lo conserva siempre puede
- * volver a asignarse lo que le falte.
- */
+
 @Component
 public class GuardiaAcceso {
 
@@ -23,16 +17,11 @@ public class GuardiaAcceso {
         this.jdbc = jdbc;
     }
 
-    /** Login del usuario conectado (o null si no hay). */
     public String loginConectado() {
         Authentication a = SecurityContextHolder.getContext().getAuthentication();
         return a == null ? null : a.getName();
     }
 
-    /**
-     * Ejecuta la acción; si el usuario conectado tenía acceso a B-19 antes y deja de tenerlo
-     * después, lanza error (y, al estar dentro de @Transactional, se deshace el cambio).
-     */
     public void protegerPropioAcceso(Runnable accion) {
         String login = loginConectado();
         boolean teniaAcceso = login != null && tieneProceso(login, PROCESO_RECUPERACION);

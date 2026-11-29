@@ -15,7 +15,6 @@ import com.proyecto.biblioteca.dto.CirculacionDto.PrestamoRequest;
 import com.proyecto.biblioteca.service.CirculacionException;
 import com.proyecto.biblioteca.service.CirculacionService;
 
-/** B-12 (con B-12.1 y B-12.2) + listas auxiliares: /estudiantes y /ejemplares/libres. */
 @RestController
 public class PrestamosController {
 

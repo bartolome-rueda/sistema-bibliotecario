@@ -11,10 +11,7 @@ import com.proyecto.biblioteca.util.FiltroPalabras;
 
 public interface TextosRepository extends JpaRepository<Texto, Integer> {
 
-    /**
-     * M1: cada palabra del filtro debe aparecer en "título + nombre/apellidos de un autor",
-     * de modo que "Gabriel García" encuentre los textos de ese autor.
-     */
+
     @Query("""
         SELECT DISTINCT t
         FROM Texto t

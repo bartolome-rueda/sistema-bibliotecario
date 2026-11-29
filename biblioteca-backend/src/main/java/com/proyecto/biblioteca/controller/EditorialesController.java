@@ -16,11 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.proyecto.biblioteca.model.Editorial;
 import com.proyecto.biblioteca.service.EditorialesService;
 
-/**
- * B-7. GESTION EDITORIALES
- * B-7.1. ADICIONAR EDITORIALES
- * B-7.2. MODIFICAR EDITORIALES
- */
 @RestController
 @RequestMapping("/editoriales")
 public class EditorialesController {

@@ -13,13 +13,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- * Autorización por rol en el backend.
- * Corre después de JwtFilter. Verifica en cada petición que:
- *  1. el usuario siga activo y su persona también (si no: 401), y
- *  2. alguno de sus roles activos tenga un menú con el proceso que habilita la ruta (si no: 403).
- * Se crea con "new" en SecurityConfig (no es @Component) para que corra una sola vez, dentro de la cadena de seguridad.
- */
+
 public class RolFilter extends OncePerRequestFilter {
 
     private static final String SQL_USUARIO_ACTIVO =
@@ -50,7 +44,6 @@ public class RolFilter extends OncePerRequestFilter {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-        // Sin token válido: lo resuelve el entry point (401)
         if (auth == null || !auth.isAuthenticated() || "OPTIONS".equals(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
@@ -61,7 +54,6 @@ public class RolFilter extends OncePerRequestFilter {
             ruta = ruta.substring(0, ruta.length() - 1);
         }
 
-        // Rutas públicas o internas: no dependen del rol
         if (ruta.startsWith("/auth/") || ruta.startsWith("/publico/")
                 || ruta.startsWith("/uploads/") || ruta.equals("/error")) {
             filterChain.doFilter(request, response);
@@ -70,7 +62,6 @@ public class RolFilter extends OncePerRequestFilter {
 
         String login = auth.getName();
 
-        // 1. Usuario y persona activos
         List<Integer> codpers = jdbc.query(SQL_USUARIO_ACTIVO,
                 (rs, n) -> rs.getInt(1), login);
         if (codpers.isEmpty()) {
@@ -79,7 +70,6 @@ public class RolFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 2. Proceso requerido por la ruta
         List<String> requeridos = PermisosRuta.requeridos(request.getMethod(), ruta);
         if (requeridos == null) {
             RespuestaSeguridad.escribir(response, 403, "Ruta no autorizada.");
@@ -90,7 +80,6 @@ public class RolFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Su propia persona (GET /personas/{codper})
         if (requeridos == PermisosRuta.PROPIA
                 && ruta.equals("/personas/" + codpers.get(0))) {
             filterChain.doFilter(request, response);

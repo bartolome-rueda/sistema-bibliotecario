@@ -5,14 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * B-11. GESTION DE EJEMPLARES
- *
- * CODINV no es autogenerado: según el mockup B-11.1, el usuario
- * escribe el "Nro. Inventario" a mano al crear un ejemplar.
- * PER_RESP/PER_ANULA se llenan automáticamente con el LOGIN del
- * usuario conectado (no los pide el formulario) — ver EjemplaresService.
- */
+
 @Entity
 @Table(name = "EJEMPLARES")
 public class Ejemplar {
@@ -21,7 +14,6 @@ public class Ejemplar {
     @Column(name = "CODINV")
     private Integer codinv;
 
-    /** 1 = Libre, 0 = Ocupado */
     @Column(name = "DISPONIBLE", nullable = false)
     private Integer disponible;
 

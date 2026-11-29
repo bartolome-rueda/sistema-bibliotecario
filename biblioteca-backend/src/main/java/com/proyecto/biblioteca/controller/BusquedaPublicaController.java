@@ -14,9 +14,6 @@ import com.proyecto.biblioteca.dto.BusquedaPublicaDto.Opcion;
 import com.proyecto.biblioteca.dto.BusquedaPublicaDto.Pagina;
 import com.proyecto.biblioteca.service.BusquedaPublicaService;
 
-/**
- * B-20 / B-20.1. Endpoints PUBLICOS (GET /publico/** esta en permitAll).
- */
 @RestController
 @RequestMapping("/publico")
 public class BusquedaPublicaController {

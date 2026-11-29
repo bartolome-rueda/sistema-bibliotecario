@@ -12,7 +12,6 @@ import com.proyecto.biblioteca.dto.SeguridadDto.MenuGestion;
 import com.proyecto.biblioteca.service.GestionSeguridadService;
 import com.proyecto.biblioteca.service.ReglaNegocioException;
 
-/** B-16. GESTION MENUS (B-16.1 adicionar, B-16.2 modificar, B-16.3 eliminar, B-16.4 habilitar). */
 @RestController
 @RequestMapping("/gestion-menus")
 public class GestionMenusController {

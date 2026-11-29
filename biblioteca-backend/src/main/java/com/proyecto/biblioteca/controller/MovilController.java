@@ -14,10 +14,7 @@ import com.proyecto.biblioteca.dto.MovilDto.PrestamoResumen;
 import com.proyecto.biblioteca.service.MovilService;
 import com.proyecto.biblioteca.dto.MovilDto.Perfil;
 
-/**
- * Modulo movil (seccion 8 del documento): prestamos del usuario conectado.
- * El usuario se toma del token (authentication.getName() = LOGIN).
- */
+
 @RestController
 @RequestMapping("/movil")
 public class MovilController {
@@ -33,13 +30,11 @@ public class MovilController {
         return perfil == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(perfil);
     }
 
-    /** Lista de prestamos del usuario conectado. */
     @GetMapping("/prestamos")
     public List<PrestamoResumen> prestamos(Authentication authentication) {
         return movilService.listar(authentication.getName());
     }
 
-    /** Detalle de un prestamo (libros, autores, bibliotecario). 404 si no es del usuario. */
     @GetMapping("/prestamos/{codp}")
     public ResponseEntity<PrestamoDetalle> detalle(
             @PathVariable Integer codp,

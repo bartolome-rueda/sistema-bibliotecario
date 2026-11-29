@@ -11,25 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.proyecto.biblioteca.dto.AsignacionDto.Hijo;
 import com.proyecto.biblioteca.dto.AsignacionDto.Padre;
 
-/**
- * B-17. ASIGNAR PROCESOS A UN MENU  (tipo "procesos-menu")  -> tabla MEPRO  (CODM, CODP)
- * B-18. ASIGNAR MENUS A UN ROL      (tipo "menus-rol")      -> tabla ROLME  (CODR, CODM)
- * B-19. ASIGNAR ROLES A UN USUARIO  (tipo "roles-usuario")  -> tabla ROLUSU (CODR, LOGIN)
- *
- * "Padre" = lo que se elige con el radio (Menú / Rol / Usuario).
- * "Hijo"  = lo que se marca con el check (Proceso / Menú / Rol).
- *
- * Las tablas de asignación no tienen ESTADO, por eso quitar una asignación
- * es un DELETE real de esa fila (no de los datos del menú, rol o usuario).
- * Solo se listan padres e hijos activos (ESTADO = 1).
- */
 @Service
 public class AsignacionesService {
-
-    /**
-     * Todas las sentencias reciben los parámetros en el orden (padre, hijo).
-     * Los textos SQL son constantes del servicio; nada del usuario se concatena.
-     */
     private record Config(
             boolean padreTexto,
             String padreExiste,
@@ -105,7 +88,6 @@ public class AsignacionesService {
         return c;
     }
 
-    /** El padre llega como texto en la URL; los códigos numéricos se convierten a Integer. */
     private Object padreParam(Config c, String padre) {
         if (c.padreTexto()) {
             return padre;
@@ -125,9 +107,6 @@ public class AsignacionesService {
         return "%" + (filtro == null ? "" : filtro.trim()) + "%";
     }
 
-    // ------------------------------------------------------------
-    // Lista izquierda (radio)
-    // ------------------------------------------------------------
 
     public List<Padre> listarPadres(String tipo, String filtro) {
         Config c = config(tipo);
@@ -140,9 +119,6 @@ public class AsignacionesService {
                 args.toArray());
     }
 
-    // ------------------------------------------------------------
-    // Lista derecha (check): modo = si | no | todos
-    // ------------------------------------------------------------
 
     public List<Hijo> listarHijos(String tipo, String padre, String filtro, String modo) {
         Config c = config(tipo);
@@ -167,9 +143,6 @@ public class AsignacionesService {
         return todos;
     }
 
-    // ------------------------------------------------------------
-    // Marcar / desmarcar (se guarda al instante)
-    // ------------------------------------------------------------
 
     @Transactional
     public void asignar(String tipo, String padre, int hijo) {

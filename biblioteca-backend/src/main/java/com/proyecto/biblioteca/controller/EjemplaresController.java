@@ -18,19 +18,11 @@ import com.proyecto.biblioteca.dto.ModificarEjemplarRequest;
 import com.proyecto.biblioteca.model.Ejemplar;
 import com.proyecto.biblioteca.service.EjemplaresService;
 
-/**
- * B-11. GESTION DE EJEMPLARES
- * B-11.1. ADICIONAR NUEVO EJEMPLAR
- * B-11.2. MODIFICAR DATOS DE EJEMPLAR
- * B-11.3. ELIMINAR DATOS DEL EJEMPLAR
- * B-11.4. HABILITAR EJEMPLARES ELIMINADOS
- */
 @RestController
 @RequestMapping("/ejemplares")
 public class EjemplaresController {
 
     private final EjemplaresService ejemplaresService;
-
     public EjemplaresController(EjemplaresService ejemplaresService) {
         this.ejemplaresService = ejemplaresService;
     }

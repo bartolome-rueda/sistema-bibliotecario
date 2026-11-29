@@ -5,10 +5,6 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-/**
- * Validaciones comunes (M2 y M3). Todas lanzan IllegalArgumentException con un mensaje legible;
- * ManejoErrores lo convierte en 400 {"mensaje": "..."}.
- */
 @Component
 public class Validaciones {
 
@@ -18,9 +14,6 @@ public class Validaciones {
         this.jdbc = jdbc;
     }
 
-    // ---------- Texto ----------
-
-    /** Texto obligatorio: sin espacios sobrantes y con la longitud máxima de la columna. */
     public static String obligatorio(String valor, String etiqueta, int max) {
         String limpio = valor == null ? "" : valor.trim().replaceAll("\\s+", " ");
         if (limpio.isEmpty()) {
@@ -29,7 +22,6 @@ public class Validaciones {
         return largo(limpio, etiqueta, max);
     }
 
-    /** Texto opcional: devuelve null si viene vacío. */
     public static String opcional(String valor, String etiqueta, int max) {
         if (valor == null || valor.isBlank()) {
             return null;
@@ -44,8 +36,6 @@ public class Validaciones {
         }
         return valor;
     }
-
-    // ---------- Valores cerrados ----------
 
     public static String genero(String valor, boolean obligatorio) {
         if (valor == null || valor.isBlank()) {
@@ -70,16 +60,6 @@ public class Validaciones {
         return t;
     }
 
-    // ---------- Unicidad (M3) ----------
-
-    /**
-     * Rechaza un nombre repetido en una tabla de catálogo (AREAS, EDITORIALES, TIPOS),
-     * sin distinguir mayúsculas ni espacios. Si el repetido está dado de baja, lo dice.
-     *
-     * @param tabla     nombre de tabla (valor fijo del código, nunca del usuario)
-     * @param columnaPk clave primaria de esa tabla
-     * @param codActual código del registro que se está modificando (null al adicionar)
-     */
     public void nombreUnico(String tabla, String columnaPk, Integer codActual,
                             String nombre, String etiqueta) {
 
@@ -94,7 +74,6 @@ public class Validaciones {
         avisarSiExiste(estados, etiqueta);
     }
 
-    /** Un autor se considera repetido si coinciden nombre, apellido paterno y materno. */
     public void autorUnico(Integer codActual, String nombre, String ap, String am) {
 
         String sql = "SELECT ESTADO FROM AUTORES WHERE LOWER(TRIM(NOMBRE)) = LOWER(?)"

@@ -33,10 +33,6 @@ public class ManejoErrores {
         return respuesta(HttpStatus.BAD_REQUEST, error.getMessage());
     }
 
-    // ---------- M4: errores de base de datos ----------
-    // Una violación de restricción puede salir al guardar (DataIntegrityViolationException)
-    // o al confirmar la transacción (TransactionSystemException / JpaSystemException).
-
     @ExceptionHandler({
             DataIntegrityViolationException.class,
             TransactionSystemException.class,
@@ -45,7 +41,6 @@ public class ManejoErrores {
 
         String detalle = detalle(error).toLowerCase();
         if (detalle.contains("foreign key") || detalle.contains("fk_")) {
-            // Insertar con una referencia inexistente, o borrar algo que otros registros usan
             if (detalle.contains("still referenced") || detalle.contains("is referenced")) {
                 return respuesta(HttpStatus.CONFLICT,
                         "No se puede completar la operación: el registro está en uso por otros datos.");

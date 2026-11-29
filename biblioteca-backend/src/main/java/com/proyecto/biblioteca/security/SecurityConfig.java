@@ -22,7 +22,6 @@ public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
 
-    /** Orígenes del frontend permitidos (application.properties: app.cors.allowed-origins). */
     @Value("${app.cors.allowed-origins}")
     private List<String> origenesPermitidos;
 
@@ -30,17 +29,13 @@ public class SecurityConfig {
         this.jwtFilter = jwtFilter;
     }
 
-    // ==========================================
-    // CIFRADO DE PASSWORDS
-    // ==========================================
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // ==========================================
-    // REGLAS DE SEGURIDAD
-    // ==========================================
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JdbcTemplate jdbc) throws Exception {
 
@@ -80,9 +75,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // ==========================================
-    // CORS
-    // ==========================================
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 

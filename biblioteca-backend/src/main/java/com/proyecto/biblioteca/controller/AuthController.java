@@ -42,11 +42,7 @@ public class AuthController {
 	    this.datosRepository = datosRepository;
 	    this.personasRepository = personasRepository;
 	}
-    
-	/**
-	 * Renovación de sesión: con un token todavía válido (lo exige Spring Security) entrega uno nuevo.
-	 * Se vuelve a comprobar que el usuario y su persona sigan activos.
-	 */
+   
 	@PostMapping("/renovar")
 	public ResponseEntity<?> renovar(Authentication authentication) {
 

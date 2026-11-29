@@ -11,11 +11,6 @@ import com.proyecto.biblioteca.dto.BusquedaPublicaDto.Ejemplar;
 import com.proyecto.biblioteca.dto.BusquedaPublicaDto.Opcion;
 import com.proyecto.biblioteca.dto.BusquedaPublicaDto.Pagina;
 
-/**
- * B-20 y B-20.1. Busqueda publica (sin login) de ejemplares digitales.
- * Un ejemplar digital es un TEXTO activo cuyo TIPO tiene SW = 1 y que
- * tiene documento cargado en TIPOTEX.DOCUM.
- */
 @Service
 public class BusquedaPublicaService {
 
@@ -57,7 +52,6 @@ public class BusquedaPublicaService {
         return s != null && !s.isBlank();
     }
 
-    /** Todos los parametros son opcionales. */
     public Pagina buscar(String titulo, String autor, Integer coda, Integer code,
                          Integer codtipo, int pagina) {
 
@@ -97,7 +91,6 @@ public class BusquedaPublicaService {
         return new Pagina(cantidad, totalPaginas, pag, filas);
     }
 
-    /** B-20.1: un ejemplar digital concreto. */
     public Optional<Ejemplar> obtener(int codt, int codtipo) {
         List<Ejemplar> r = jdbc.query(
                 SELECT_SQL + FROM_SQL + " AND t.CODT = ? AND ti.CODTIPO = ? ",
@@ -115,7 +108,6 @@ public class BusquedaPublicaService {
                 (rs, _) -> new Opcion(rs.getInt(1), rs.getString(2)));
     }
 
-    /** Solo los tipos que llevan documento digital (SW = 1). */
     public List<Opcion> tiposDigitales() {
         return jdbc.query("SELECT CODTIPO, NOMBRE FROM TIPOS WHERE ESTADO = 1 AND SW = 1 ORDER BY NOMBRE",
                 (rs, _) -> new Opcion(rs.getInt(1), rs.getString(2)));

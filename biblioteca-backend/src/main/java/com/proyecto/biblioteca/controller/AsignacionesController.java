@@ -12,14 +12,6 @@ import com.proyecto.biblioteca.dto.AsignacionDto.Padre;
 import com.proyecto.biblioteca.service.AsignacionesService;
 import com.proyecto.biblioteca.service.ReglaNegocioException;
 
-/**
- * B-17, B-18 y B-19.  {tipo} = procesos-menu | menus-rol | roles-usuario
- *
- *   GET    /asignaciones/{tipo}/padres?filtro=
- *   GET    /asignaciones/{tipo}/{padre}/hijos?filtro=&modo=si|no|todos
- *   PUT    /asignaciones/{tipo}/{padre}/{hijo}     (marcar)
- *   DELETE /asignaciones/{tipo}/{padre}/{hijo}     (desmarcar)
- */
 @RestController
 @RequestMapping("/asignaciones")
 public class AsignacionesController {

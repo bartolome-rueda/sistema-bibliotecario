@@ -16,13 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.proyecto.biblioteca.model.Autor;
 import com.proyecto.biblioteca.service.AutoresService;
 
-/**
- * B-9. GESTION AUTORES
- * B-9.1. ADICIONAR NUEVO AUTOR
- * B-9.2. MODIFICAR DATOS DE PERSONAS (Autor)
- * B-9.3. ELIMINAR DATOS DE AUTORES
- * B-9.4. HABILITAR AUTORES ELIMINADOS
- */
 @RestController
 @RequestMapping("/autores")
 public class AutoresController {

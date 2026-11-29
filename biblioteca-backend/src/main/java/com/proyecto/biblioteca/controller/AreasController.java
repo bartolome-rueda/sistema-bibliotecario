@@ -16,11 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.proyecto.biblioteca.model.Area;
 import com.proyecto.biblioteca.service.AreasService;
 
-/**
- * B-6. GESTION AREAS
- * B-6.1. ADICIONAR AREAS
- * B-6.2. MODIFICAR AREAS
- */
+
 @RestController
 @RequestMapping("/areas")
 public class AreasController {

@@ -12,13 +12,6 @@ import com.proyecto.biblioteca.dto.EjemplarRequest;
 import com.proyecto.biblioteca.model.Ejemplar;
 import com.proyecto.biblioteca.repository.EjemplaresRepository;
 
-/**
- * B-11. GESTION DE EJEMPLARES
- * B-11.1. ADICIONAR NUEVO EJEMPLAR
- * B-11.2. MODIFICAR DATOS DE EJEMPLAR
- * B-11.3. ELIMINAR DATOS DEL EJEMPLAR
- * B-11.4. HABILITAR EJEMPLARES ELIMINADOS
- */
 @Service
 public class EjemplaresService {
 
@@ -38,9 +31,7 @@ public class EjemplaresService {
         return ejemplaresRepository.findByCodtAndEstadoOrderByCodinv(codt, estado);
     }
 
-    // ==========================================
-    // B-11.1 ADICIONAR NUEVO EJEMPLAR
-    // ==========================================
+
     @Transactional
     public Ejemplar registrar(EjemplarRequest request) {
 
@@ -62,10 +53,7 @@ public class EjemplaresService {
         return ejemplaresRepository.save(ejemplar);
     }
 
-    // ==========================================
-    // B-11.2 MODIFICAR DATOS DE EJEMPLAR
-    // (CODINV es la PK: "modificar" es borrar + crear de nuevo)
-    // ==========================================
+
     @Transactional
     public Ejemplar modificar(Integer codinvAnterior, Integer codinvNuevo) {
 
@@ -89,7 +77,6 @@ public class EjemplaresService {
             return anterior;
         }
 
-        // A3: el número se "renombra" borrando y creando la fila; con historial no es posible
         Integer historial = jdbc.queryForObject(
                 "SELECT (SELECT COUNT(*) FROM DPRESTAMO WHERE CODINV = ?) "
               + "+ (SELECT COUNT(*) FROM DDEVOL WHERE CODINV = ?)",
@@ -114,9 +101,6 @@ public class EjemplaresService {
         return guardado;
     }
 
-    // ==========================================
-    // B-11.3 ELIMINAR DATOS DEL EJEMPLAR
-    // ==========================================
     @Transactional
     public Ejemplar eliminar(Integer codinv) {
 
@@ -128,7 +112,6 @@ public class EjemplaresService {
 
         Ejemplar ejemplar = existente.get();
 
-        // A3: un ejemplar prestado (DISPONIBLE = 0) no se puede dar de baja
         if (ejemplar.getDisponible() != null && ejemplar.getDisponible() == 0) {
             throw new IllegalArgumentException(
                     "El ejemplar está prestado: no se puede eliminar hasta que sea devuelto.");
@@ -140,9 +123,6 @@ public class EjemplaresService {
         return ejemplaresRepository.save(ejemplar);
     }
 
-    // ==========================================
-    // B-11.4 HABILITAR EJEMPLARES ELIMINADOS
-    // ==========================================
     @Transactional
     public Ejemplar habilitar(Integer codinv) {
 
@@ -159,7 +139,6 @@ public class EjemplaresService {
         return ejemplaresRepository.save(ejemplar);
     }
 
-    /** CORRECCION 3: el numero de inventario es la PK (INTEGER): obligatorio y positivo. */
     private void validarCodinv(Integer codinv) {
         if (codinv == null || codinv <= 0) {
             throw new IllegalArgumentException(
@@ -167,7 +146,6 @@ public class EjemplaresService {
         }
     }
 
-    /** CORRECCION 3: el ejemplar debe pertenecer a un texto existente y activo. */
     private void validarTextoActivo(Integer codt) {
         if (codt == null) {
             throw new IllegalArgumentException("Seleccione el texto del ejemplar.");
@@ -179,7 +157,6 @@ public class EjemplaresService {
         }
     }
 
-    /** LOGIN del usuario autenticado (lo dejó JwtFilter en el contexto de seguridad). */
     private String usuarioConectado() {
         return SecurityContextHolder.getContext().getAuthentication().getName();
     }

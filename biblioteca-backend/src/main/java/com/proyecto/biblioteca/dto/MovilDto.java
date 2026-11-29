@@ -2,13 +2,11 @@ package com.proyecto.biblioteca.dto;
 
 import java.util.List;
 
-/** Respuestas de la app movil (solo lectura). Las fechas viajan en formato ISO (yyyy-MM-dd). */
 public class MovilDto {
 
     private MovilDto() {
     }
 
-    /** Un prestamo en la lista. */
     public record PrestamoResumen(
             Integer codp,
             String fecha,
@@ -24,23 +22,20 @@ public class MovilDto {
     ) {
     }
 
-    /** Un libro dentro del prestamo. */
     public record LibroPrestamo(
             Integer codinv,
             String titulo,
             String autores,
             boolean devuelto,
-            String fechaDevolucion  // null si aun no se devolvio
+            String fechaDevolucion  
     ) {
     }
-    /** Perfil del usuario conectado: nombre completo y nombre del archivo de su foto (PERSONAS.FOTO). */
     public record Perfil(
             String nombre,
-            String foto             // null si no tiene foto
+            String foto          
     ) {
     }
 
-    /** Detalle de un prestamo. */
     public record PrestamoDetalle(
             Integer codp,
             String fecha,

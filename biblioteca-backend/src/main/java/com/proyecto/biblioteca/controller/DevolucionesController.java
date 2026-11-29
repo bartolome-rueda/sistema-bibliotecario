@@ -16,7 +16,6 @@ import com.proyecto.biblioteca.dto.CirculacionDto.Prestamo;
 import com.proyecto.biblioteca.service.CirculacionException;
 import com.proyecto.biblioteca.service.CirculacionService;
 
-/** B-13 (devoluciones) y B-14 (anulación de devoluciones). */
 @RestController
 @RequestMapping("/devoluciones")
 public class DevolucionesController {
@@ -26,8 +25,6 @@ public class DevolucionesController {
     public DevolucionesController(CirculacionService service) {
         this.service = service;
     }
-
-    // ---- B-13 ----
 
     @GetMapping("/prestamos")
     public List<Prestamo> prestamos(
@@ -43,8 +40,6 @@ public class DevolucionesController {
     public Devolucion registrar(@RequestBody DevolucionRequest request) {
         return service.registrarDevolucion(request);
     }
-
-    // ---- B-14 ----
 
     @GetMapping
     public List<Devolucion> listar(

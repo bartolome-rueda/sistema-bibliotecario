@@ -10,13 +10,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * B-10.1/B-10.2: guarda el documento digital de un Texto
- * (cuando su Tipo tiene SW = 1), siguiendo el mismo patrón
- * que FotoService: guarda el binario en disco y solo devuelve
- * el nombre de archivo (PERSONAS/TIPOTEX nunca almacenan el
- * binario en la base de datos).
- */
 @Service
 public class DocumentoService {
 
@@ -54,7 +47,6 @@ public class DocumentoService {
                     "El documento debe ser PDF, DOC, DOCX o EPUB.");
         }
 
-        // M7: el contenido real debe corresponder a la extensión (no basta con renombrar el archivo)
         if (!contenidoCoincide(archivo, extension)) {
             throw new IllegalArgumentException(
                     "El archivo no es un " + extension.substring(1).toUpperCase()
@@ -75,7 +67,6 @@ public class DocumentoService {
 
         return nombreArchivo;
     }
-    /** ¿Existe ese nombre de documento en el servidor? (sin rutas, solo el nombre de archivo) */
     public boolean existe(String nombreArchivo) {
 
         if (nombreArchivo == null || nombreArchivo.isBlank()) {
@@ -88,7 +79,6 @@ public class DocumentoService {
                 && Files.isRegularFile(archivo);
     }
 
-    /** Firma (primeros bytes) esperada: PDF = %PDF, DOC = D0 CF 11 E0, DOCX/EPUB = PK (zip). */
     private boolean contenidoCoincide(MultipartFile archivo, String extension) throws IOException {
 
         byte[] b;
@@ -108,7 +98,6 @@ public class DocumentoService {
         };
     }
 
-    /** Borra un documento anterior del disco. Nunca lanza error. */
     public void eliminar(String nombreArchivo) {
 
         if (nombreArchivo == null || nombreArchivo.isBlank()) {

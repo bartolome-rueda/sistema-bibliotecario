@@ -21,17 +21,6 @@ import com.proyecto.biblioteca.dto.CirculacionDto.Estudiante;
 import com.proyecto.biblioteca.dto.CirculacionDto.Prestamo;
 import com.proyecto.biblioteca.dto.CirculacionDto.PrestamoRequest;
 
-/**
- * B-12, B-13 y B-14.
- *
- * Disponibilidad de EJEMPLARES: 1 = libre, 0 = ocupado.
- *   - Registrar préstamo      -> ejemplares pasan a 0
- *   - Registrar devolución    -> ejemplares pasan a 1
- *   - Anular devolución       -> ejemplares vuelven a 0
- *   - Eliminar préstamo       -> libera los ejemplares que seguían prestados
- *
- * DPRESTAMO.ESTADO: 1 = prestado, 0 = devuelto.
- */
 @Service
 public class CirculacionService {
 
@@ -66,9 +55,6 @@ public class CirculacionService {
             + "JOIN DATOS d ON d.CI = m.CI "
             + "JOIN PERSONAS p ON p.CODPER = d.CODPER ";
 
-    // ------------------------------------------------------------
-    // Utilidades
-    // ------------------------------------------------------------
 
     private String loginActual() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
@@ -78,7 +64,6 @@ public class CirculacionService {
         return auth.getName();
     }
 
-    /** Agrega el filtro de estado (activos / bajas / todos) sobre la columna dada. */
     private void filtroEstado(StringBuilder sql, String columna, String estado) {
         if ("activos".equals(estado)) {
             sql.append(" AND ").append(columna).append(" = 1");
@@ -121,10 +106,6 @@ public class CirculacionService {
         return new ArrayList<>(new java.util.LinkedHashSet<>(lista));
     }
 
-    // ------------------------------------------------------------
-    // B-12.1 : listas auxiliares
-    // ------------------------------------------------------------
-
     public List<Estudiante> listarEstudiantes() {
         return jdbc.query(
                 "SELECT d.CI, " + NOMBRE_ESTUDIANTE + " AS NOMBRE "
@@ -141,9 +122,6 @@ public class CirculacionService {
                 (rs, n) -> new EjemplarLibre(rs.getInt("CODINV"), rs.getString("TITULO")));
     }
 
-    // ------------------------------------------------------------
-    // B-12 : préstamos
-    // ------------------------------------------------------------
 
     public List<Prestamo> listarPrestamos(LocalDate inicio, LocalDate fin,
                                           String estudiante, String estado) {
@@ -181,8 +159,7 @@ public class CirculacionService {
         if (r.ci() == null) {
             throw new CirculacionException("Seleccione el estudiante.");
         }
-        // CORRECCION 2: el prestatario debe existir, estar activo y ser estudiante/publico (TIPOPER = 'P'),
-        // los mismos criterios con que se arma la lista de estudiantes (B-12.1).
+
         Integer existe = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM DATOS d JOIN PERSONAS p ON p.CODPER = d.CODPER "
               + "WHERE d.CI = ? AND p.ESTADO = 1 AND p.TIPOPER = 'P'",
@@ -193,7 +170,6 @@ public class CirculacionService {
 
         List<Integer> ejemplares = sinRepetidos(r.ejemplares(), "Seleccione al menos un ejemplar.");
 
-        // Bloquea cada ejemplar y verifica que siga LIBRE.
         for (Integer codinv : ejemplares) {
             List<Integer> disp = jdbc.query(
                     "SELECT DISPONIBLE FROM EJEMPLARES WHERE CODINV = ? AND ESTADO = 1 FOR UPDATE",
@@ -221,7 +197,6 @@ public class CirculacionService {
         return obtenerPrestamo(codp);
     }
 
-    /** B-12.2 : baja lógica; libera los ejemplares que seguían prestados. */
     @Transactional
     public void eliminarPrestamo(int codp) {
 
@@ -235,14 +210,7 @@ public class CirculacionService {
         jdbc.update("UPDATE MPRESTAMO SET ESTADO = 0 WHERE CODP = ?", codp);
     }
 
-    // ------------------------------------------------------------
-    // B-13 : devoluciones
-    // ------------------------------------------------------------
-
-    /**
-     * estado = "prestados": préstamos activos con algún ejemplar pendiente.
-     * estado = "devueltos": préstamos activos con todos los ejemplares devueltos.
-     */
+ 
     public List<Prestamo> listarPrestamosParaDevolucion(LocalDate inicio, LocalDate fin,
                                                         String estudiante, String codinv,
                                                         String estado) {
@@ -306,9 +274,6 @@ public class CirculacionService {
         return obtenerDevolucion(codd);
     }
 
-    // ------------------------------------------------------------
-    // B-14 : anulación de devoluciones
-    // ------------------------------------------------------------
 
     private static final String SELECT_DEVOLUCION =
             "SELECT md.CODD, md.FECHA, " + NOMBRE_ESTUDIANTE + " AS ESTUDIANTE, md.ESTADO "
@@ -346,7 +311,6 @@ public class CirculacionService {
                 codd);
     }
 
-    /** Anula la devolución y vuelve a dejar los ejemplares como prestados. */
     @Transactional
     public void anularDevolucion(int codd) {
 
@@ -358,8 +322,6 @@ public class CirculacionService {
         Integer codp = jdbc.queryForObject("SELECT CODP FROM MDEVOL WHERE CODD = ?", Integer.class, codd);
         Prestamo p = obtenerPrestamo(codp);
         if (p.estado() != 1) {
-            // El préstamo ya fue dado de baja: sus ejemplares no deben volver a
-            // "prestado". Solo se marca la devolución como anulada.
             jdbc.update("UPDATE MDEVOL SET ESTADO = 0 WHERE CODD = ?", codd);
             return;
         }
@@ -367,7 +329,6 @@ public class CirculacionService {
         List<Integer> ejemplares = jdbc.query(
                 "SELECT CODINV FROM DDEVOL WHERE CODD = ?", (rs, n) -> rs.getInt(1), codd);
 
-        // Si el ejemplar ya fue prestado a otra persona no se puede revertir.
         for (Integer codinv : ejemplares) {
             List<Integer> disp = jdbc.query(
                     "SELECT DISPONIBLE FROM EJEMPLARES WHERE CODINV = ? FOR UPDATE",

@@ -29,13 +29,7 @@ import com.proyecto.biblioteca.repository.TextosRepository;
 import com.proyecto.biblioteca.repository.TipoTexRepository;
 import com.proyecto.biblioteca.repository.TiposRepository;
 
-/**
- * B-10. GESTION TEXTOS
- * B-10.1. ADICIONAR NUEVO TEXTO
- * B-10.2. MODIFICAR DATOS DE TEXTOS
- * B-10.3. ELIMINAR DATOS DEL TEXTO
- * B-10.4. HABILITAR TEXTOS ELIMINADOS
- */
+
 @Service
 public class TextosService {
 
@@ -71,9 +65,6 @@ public class TextosService {
         this.documentoService = documentoService;
     }
 
-    // ==========================================
-    // LISTAR / BUSCAR
-    // ==========================================
     public List<TextoResponse> buscar(
             String filtro,
             Integer coda,
@@ -93,9 +84,6 @@ public class TextosService {
                 .toList();
     }
 
-    // ==========================================
-    // B-10.1 ADICIONAR NUEVO TEXTO
-    // ==========================================
     @Transactional
     public TextoResponse registrar(TextoRequest request) {
 
@@ -111,9 +99,6 @@ public class TextosService {
         return mapearRespuesta(guardado);
     }
 
-    // ==========================================
-    // B-10.2 MODIFICAR DATOS DE TEXTOS
-    // ==========================================
     @Transactional
     public TextoResponse modificar(Integer codt, TextoRequest request) {
 
@@ -128,7 +113,6 @@ public class TextosService {
 
         Texto modificado = textosRepository.save(texto);
 
-        // TIPOTEX y ESCRIBEN se reconstruyen desde cero en cada modificación
         tipoTexRepository.deleteByIdCodt(codt);
         escribeRepository.deleteByIdCodt(codt);
 
@@ -138,9 +122,6 @@ public class TextosService {
         return mapearRespuesta(modificado);
     }
 
-    // ==========================================
-    // B-10.3 / B-10.4
-    // ==========================================
     @Transactional
     public TextoResponse eliminar(Integer codt) {
         return cambiarEstado(codt, 0);
@@ -165,9 +146,6 @@ public class TextosService {
         return mapearRespuesta(textosRepository.save(texto));
     }
 
-    // ==========================================
-    // SUBIR DOCUMENTO DIGITAL (Tipo con SW = 1)
-    // ==========================================
     @Transactional
     public String subirDocumento(Integer codt, Integer codtipo, MultipartFile archivo) throws IOException {
 
@@ -195,17 +173,11 @@ public class TextosService {
         return nombreArchivo;
     }
 
-    // ==========================================
-    // UTILIDADES
-    // ==========================================
-
-    /** @param codtActual null al adicionar; el codigo del texto al modificar (para la unicidad del ISBN) */
     private void aplicarCambios(Texto texto, TextoRequest request, Integer codtActual) {
 
         texto.setTitulo(Validaciones.obligatorio(request.getTitulo(), "Título", 150));
         texto.setResumen(Validaciones.opcional(request.getResumen(), "Resumen", 1000));
 
-        // CORRECCION 4a: ISBN con formato valido y sin repetirse (TEXTOS.ISBN VARCHAR(20))
         String isbn = Validaciones.obligatorio(request.getIsbn(), "ISBN", 20);
         if (!isbn.matches("[0-9A-Za-z-]+")) {
             throw new IllegalArgumentException(
@@ -221,7 +193,6 @@ public class TextosService {
         }
         texto.setIsbn(isbn);
 
-        // CORRECCION 4b: Area, Editorial y Tipo deben existir y estar activos
         if (request.getCoda() == null || request.getCode() == null) {
             throw new IllegalArgumentException("Debe seleccionar el Área y la Editorial.");
         }
@@ -241,7 +212,6 @@ public class TextosService {
             throw new IllegalArgumentException("El Tipo seleccionado no existe o está dado de baja.");
         }
 
-        // CORRECCION 4c: edicion entera positiva (opcional)
         if (request.getEdicion() != null && request.getEdicion() <= 0) {
             throw new IllegalArgumentException("La edición debe ser un número mayor a cero.");
         }
@@ -250,7 +220,6 @@ public class TextosService {
         texto.setCoda(request.getCoda());
         texto.setCode(request.getCode());
 
-        // CORRECCION 4d: fecha valida y no futura
         if (request.getFechaPub() != null && !request.getFechaPub().isBlank()) {
             LocalDate fecha;
             try {
@@ -275,9 +244,6 @@ public class TextosService {
 
         TipoTex tipoTex = new TipoTex();
         tipoTex.setId(new TipoTexId(codt, request.getCodtipo()));
-        // CORRECCION 4e: solo los tipos con SW = 1 (documento digital) conservan un nombre de documento;
-        // para SW = 0 (texto fisico) se descarta lo que envie el cliente. El archivo se sube aparte
-        // (subirDocumento), por eso aqui no se exige que ya exista.
         Integer sw = tiposRepository.findById(request.getCodtipo()).map(x -> x.getSw()).orElse(0);
         String documento = null;
         if (sw != null && sw == 1) {

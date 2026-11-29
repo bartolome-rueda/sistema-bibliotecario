@@ -19,13 +19,6 @@ import com.proyecto.biblioteca.dto.TextoRequest;
 import com.proyecto.biblioteca.dto.TextoResponse;
 import com.proyecto.biblioteca.service.TextosService;
 
-/**
- * B-10. GESTION TEXTOS
- * B-10.1. ADICIONAR NUEVO TEXTO
- * B-10.2. MODIFICAR DATOS DE TEXTOS
- * B-10.3. ELIMINAR DATOS DEL TEXTO
- * B-10.4. HABILITAR TEXTOS ELIMINADOS
- */
 @RestController
 @RequestMapping("/textos")
 public class TextosController {
@@ -91,7 +84,6 @@ public class TextosController {
         return ResponseEntity.ok(respuesta);
     }
 
-    // B-10.1/B-10.2: subir documento digital (Tipo con SW = 1)
     @PostMapping("/{codt}/documento")
     public ResponseEntity<?> subirDocumento(
             @PathVariable Integer codt,
@@ -113,7 +105,6 @@ public class TextosController {
         return ResponseEntity.ok(new DocumentoResponse(nombreArchivo));
     }
 
-    /** Respuesta simple con el nombre del documento subido. */
     static class DocumentoResponse {
 
         private final String documento;

@@ -3,10 +3,7 @@ package com.proyecto.biblioteca.dto;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * DTOs de Circulación (B-12, B-13, B-14).
- * Los nombres de los campos coinciden con circulacion.model.ts del frontend.
- */
+
 public final class CirculacionDto {
 
     private CirculacionDto() {

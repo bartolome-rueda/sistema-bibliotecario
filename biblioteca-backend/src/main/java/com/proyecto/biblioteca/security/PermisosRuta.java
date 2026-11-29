@@ -5,9 +5,7 @@ import java.util.List;
 
 final class PermisosRuta {
 
-    /** Cualquier usuario autenticado y activo. */
     static final List<String> LIBRE = List.of();
-    /** Cualquier usuario activo para su propia persona; los demás necesitan el proceso de usuarios. */
     static final List<String> PROPIA = List.of("/gestion-usuarios", "*PROPIA*");
 
     private static final String AREAS = "/gestion-areas";
@@ -24,12 +22,10 @@ final class PermisosRuta {
     private PermisosRuta() {
     }
 
-    /** @return procesos requeridos (cualquiera de ellos), LIBRE, o null si la ruta no tiene regla. */
     static List<String> requeridos(String metodo, String ruta) {
 
         boolean lectura = "GET".equals(metodo);
 
-        // --- Circulación ---
         if (ruta.equals("/ejemplares/libres") || ruta.equals("/estudiantes")) {
             return List.of(PRESTAMOS);
         }
@@ -46,7 +42,6 @@ final class PermisosRuta {
             return List.of(DEVOLUCIONES, ANULACION);
         }
 
-        // --- Textos y ejemplares ---
         if (esRuta(ruta, "/ejemplares")) {
             return List.of(EJEMPLARES);
         }
@@ -54,7 +49,6 @@ final class PermisosRuta {
             return lectura ? List.of(TEXTOS, EJEMPLARES) : List.of(TEXTOS);
         }
 
-        // --- Catálogo (la lectura sirve de combo en Textos y Ejemplares) ---
         if (esRuta(ruta, "/areas")) {
             return lectura ? List.of(AREAS, TEXTOS, EJEMPLARES) : List.of(AREAS);
         }
@@ -68,7 +62,6 @@ final class PermisosRuta {
             return lectura ? List.of(AUTORES, TEXTOS, EJEMPLARES) : List.of(AUTORES);
         }
 
-        // --- Usuarios ---
         if (esRuta(ruta, "/gestion-usuarios")) {
             return List.of(USUARIOS);
         }
@@ -80,7 +73,6 @@ final class PermisosRuta {
             return List.of(USUARIOS);
         }
 
-        // --- Seguridad ---
         if (esRuta(ruta, "/gestion-roles")) {
             return List.of("/gestion-roles");
         }
@@ -97,11 +89,9 @@ final class PermisosRuta {
             return List.of("/asignar-roles-usuario");
         }
 
-        // /roles/**: RolesController ya valida que sea el propio usuario
         if (esRuta(ruta, "/roles")) {
             return LIBRE;
         }
-        // --- App movil: cualquier usuario activo ve SUS prestamos (se filtra por el token) ---
         if (esRuta(ruta, "/movil")) {
             return LIBRE;
         }
